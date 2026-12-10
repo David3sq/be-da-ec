@@ -7,8 +7,10 @@ namespace Electro.Core.Controllers
     [ApiController]
     [Route("api/[controller]")]
     [Authorize(Policy = "UserEnabled")]
-    public class GetInfoImpianti
+    public class GetInfoImpianti : ControllerBase
     {
+        // Senza un attributo HTTP esplicito Swagger non riesce a generare il documento (errore 500).
+        [HttpGet]
         public Task<IActionResult> GetInfoImpiantiAsync()
         {
             // Implement your logic to retrieve information about "impianti" here
@@ -22,7 +24,7 @@ namespace Electro.Core.Controllers
                     new { Id = 2, Name = "Impianto B", Status = "Inactive" }
                 }
             };
-            return Task.FromResult<IActionResult>(new OkObjectResult(sampleResponse));
+            return Task.FromResult<IActionResult>(Ok(sampleResponse));
         }
 
     }

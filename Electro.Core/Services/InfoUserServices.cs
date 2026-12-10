@@ -1,11 +1,12 @@
-using Electro.Core.Dto;
+using Electro.Domain.Dto;
+using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace Electro.Core.Services
 {
-    public class InfoUserServices
+    public class InfoUserServices : IInfoUserServices
     {
         private readonly ElectroContext _context;
 

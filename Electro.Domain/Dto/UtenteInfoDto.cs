@@ -1,4 +1,4 @@
-namespace Electro.Core.Dto
+namespace Electro.Domain.Dto
 {
     // Proiezione di lettura: espone solo i campi pubblici dell'utente,
     // mai PasswordHash / PasswordSalt dell'entita' Utente.

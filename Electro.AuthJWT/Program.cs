@@ -3,7 +3,10 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Electro.AuthJWT.Services;
+using Electro.Domain.Interfaces;
 using Electro.Infrastructure.Extensions;
+using Electro.Mock.Data;
+using Electro.Mock.Services;
 
 // Nome della policy CORS usata solo in sviluppo.
 const string DevCorsPolicy = "ElectroDevCors";
@@ -17,7 +20,19 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
 
-builder.Services.AddScoped<AuthService>();
+// Flag "Mock" (appsettings): se true i servizi rispondono con i dati finti di Test/Electro.Mock.
+// Il contesto DB resta registrato ma non viene mai usato, quindi SQL Server non serve.
+var useMock = builder.Configuration.GetValue<bool>("Mock");
+
+if (useMock)
+{
+    builder.Services.AddSingleton<MockDataStore>();
+    builder.Services.AddScoped<IAuthService, MockAuthService>();
+}
+else
+{
+    builder.Services.AddScoped<IAuthService, AuthService>();
+}
 
 builder.Services.AddAutoMapper(typeof(Program));
 
@@ -68,6 +83,11 @@ builder.Services.JwtConfiguration(builder.Configuration);
 builder.Services.AddPolicy(builder.Configuration);
 
 var app = builder.Build();
+
+if (useMock)
+{
+    app.Logger.LogWarning("Modalita' MOCK attiva: i dati arrivano da Electro.Mock, il database non viene usato.");
+}
 
 // Configurazione della pipeline HTTP.
 if (app.Environment.IsDevelopment())

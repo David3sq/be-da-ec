@@ -1,5 +1,8 @@
 using Electro.Core.Services;
+using Electro.Domain.Interfaces;
 using Electro.Infrastructure.Extensions;
+using Electro.Mock.Data;
+using Electro.Mock.Services;
 using Microsoft.OpenApi.Models;
 
 // Nome della policy CORS usata solo in sviluppo.
@@ -15,8 +18,20 @@ builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddControllers();
 
-// Servizi applicativi di Electro.Core
-builder.Services.AddScoped<InfoUserServices>();
+// Servizi applicativi di Electro.Core.
+// Flag "Mock" (appsettings): se true i servizi rispondono con i dati finti di Test/Electro.Mock.
+// Il contesto DB resta registrato ma non viene mai usato, quindi SQL Server non serve.
+var useMock = builder.Configuration.GetValue<bool>("Mock");
+
+if (useMock)
+{
+    builder.Services.AddSingleton<MockDataStore>();
+    builder.Services.AddScoped<IInfoUserServices, MockInfoUserServices>();
+}
+else
+{
+    builder.Services.AddScoped<IInfoUserServices, InfoUserServices>();
+}
 
 // CORS: serve solo al client Flutter Web. Su desktop e su emulatore Android
 // non c'e' un browser di mezzo, quindi non c'e' nessuna preflight da superare.
@@ -69,6 +84,11 @@ builder.Services.JwtConfiguration(builder.Configuration);
 builder.Services.AddPolicy(builder.Configuration);
 
 var app = builder.Build();
+
+if (useMock)
+{
+    app.Logger.LogWarning("Modalita' MOCK attiva: i dati arrivano da Electro.Mock, il database non viene usato.");
+}
 
 // Configurazione della pipeline HTTP.
 if (app.Environment.IsDevelopment())

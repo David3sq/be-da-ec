@@ -1,16 +1,14 @@
 ﻿using Electro.Domain.Entities;
 using Electro.Domain.Models;
+using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
+using Electro.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.IdentityModel.Tokens;
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
-using System.Text;
 
 namespace Electro.AuthJWT.Services
 {
-    public class AuthService
+    public class AuthService : IAuthService
     {
 		private readonly ElectroContext _context;
 		private readonly IConfiguration _configuration;
@@ -85,38 +83,10 @@ namespace Electro.AuthJWT.Services
 			}
 		}
 		
-		// Metodo per creare il token JWT
-		private string CreateToken(Utente utenti)
-		{
-			if (string.IsNullOrEmpty(_configuration.GetSection("AppSettings:Token").Value))
-			{
-				throw new InvalidOperationException("Il valore del token non è configurato correttamente.");
-			}
-
-			List<Claim> claims = new List<Claim>
-			{
-				new Claim(ClaimTypes.NameIdentifier, utenti.Id.ToString()),
-				new Claim(ClaimTypes.Name, utenti.Username),
-				new Claim(ClaimTypes.Role, utenti.Role),
-				new Claim("IsEnabled", utenti.IsEnabled.ToString())
-            };
-
-			SymmetricSecurityKey key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration.GetSection("AppSettings:Token").Value));
-
-			SigningCredentials creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512Signature);
-
-			SecurityTokenDescriptor tokenDescriptor = new SecurityTokenDescriptor
-			{
-				Subject = new ClaimsIdentity(claims),
-				Expires = DateTime.Now.AddDays(1),
-				SigningCredentials = creds
-			};
-
-			JwtSecurityTokenHandler tokenHandler = new JwtSecurityTokenHandler();
-			SecurityToken token = tokenHandler.CreateToken(tokenDescriptor);
-
-			return tokenHandler.WriteToken(token);
-		}
+		// Metodo per creare il token JWT.
+		// La logica sta in JwtTokenGenerator (Electro.Infrastructure), condivisa con
+		// MockAuthService: cosi' il token e' identico in modalita' reale e mock.
+		private string CreateToken(Utente utenti) => JwtTokenGenerator.CreateToken(utenti, _configuration);
 
 		private bool VerifyPasswordHash(string password, byte[] passwordHash, byte[] passwordSalt)
 		{
@@ -213,7 +183,7 @@ namespace Electro.AuthJWT.Services
             return response;
         }
 
-        internal async Task<ServiceResponse<bool>> DisableUser(string username)
+        public async Task<ServiceResponse<bool>> DisableUser(string username)
         {
             var response = new ServiceResponse<bool>
             {

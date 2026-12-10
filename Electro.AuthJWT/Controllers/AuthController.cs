@@ -1,6 +1,6 @@
 using Electro.AuthJWT.Dto;
-using Electro.AuthJWT.Services;
 using Electro.Domain.Entities;
+using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -13,9 +13,10 @@ namespace Electro.AuthJWT.Controllers
     [Authorize(Policy = "UserEnabled")]
     public class AuthController : ControllerBase
     {
-        private readonly AuthService auth;
+        // Interfaccia: in base al flag "Mock" arriva il servizio reale o quello mock.
+        private readonly IAuthService auth;
 
-        public AuthController(AuthService auth)
+        public AuthController(IAuthService auth)
         {
             this.auth = auth;
         }

@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backlog Electro</title>
+<style id="stile">
+:root{
+  --bg:#f5f6f8;--surface:#ffffff;--surface-2:#eceef2;--border:#dfe3e9;--text:#1b2230;--muted:#5b6574;
+  --accent:#2563eb;--accent-ink:#ffffff;--ok:#16834a;--warn:#a8620a;--focus:#2563eb;
+  --ombra:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.06);
+  --col-backlog:#8b95a7;--col-corso:#2563eb;--col-completo:#16834a;
+  --p-alta:#c2410c;--p-media:#a16207;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#111419;--surface:#1a1e26;--surface-2:#151920;--border:#2a303b;--text:#e7eaf0;--muted:#9aa3b1;
+    --accent:#6d9bff;--accent-ink:#0b1020;--ok:#4cc27f;--warn:#e3a645;--focus:#6d9bff;
+    --ombra:none;--col-backlog:#8b95a7;--col-corso:#6d9bff;--col-completo:#4cc27f;
+    --p-alta:#fb923c;--p-media:#facc15;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:.88em}
+.pagina{max-width:1320px;margin:0 auto;padding:24px 16px 72px}
+.testata{display:flex;gap:16px 24px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:24px;line-height:1.25;margin:0;letter-spacing:-.01em}
+.sottotitolo{color:var(--muted);margin:4px 0 0}
+.salvataggio{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.stato-file{font-size:13px;color:var(--muted);text-align:right;line-height:1.35}
+.stato-file strong{display:block;color:var(--ok);font-weight:600;font-size:14px}
+.stato-file.sporco strong{color:var(--warn)}
+.primario{background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:9px 16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.primario:hover{filter:brightness(1.08)}
+.secondario{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 12px;cursor:pointer}
+.link{background:none;border:0;padding:0;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.avviso{margin:16px 0 0;padding:10px 14px;border-radius:10px;border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);background:color-mix(in srgb,var(--warn) 10%,var(--surface));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.riepilogo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0 16px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:var(--ombra)}
+.kpi .lab{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.kpi .val{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.3}
+.kpi .val small{font-size:14px;font-weight:500;color:var(--muted)}
+.barra{height:6px;background:var(--surface-2);border-radius:99px;overflow:hidden;margin-top:6px}
+.barra>span{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .25s}
+.barra.mini{height:4px;margin-top:8px}
+.pallino{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
+.pallino.backlog{background:var(--col-backlog)}.pallino.corso{background:var(--col-corso)}.pallino.completo{background:var(--col-completo)}
+details.info{background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--ombra)}
+details.info>summary{cursor:pointer;padding:12px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+details.info>summary::-webkit-details-marker{display:none}
+details.info>summary::after{content:"Mostra";font-weight:500;color:var(--accent);font-size:14px}
+details.info[open]>summary::after{content:"Nascondi"}
+.info-corpo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 28px;padding:4px 16px 16px}
+.info-corpo h3{font-size:14px;margin:12px 0 6px}
+.info-corpo ul{margin:0;padding-left:18px}
+.info-corpo li{margin:3px 0}
+.info-corpo p{margin:0 0 6px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 14px}
+.toolbar input[type=search]{flex:1 1 220px;min-width:0;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px}
+.toolbar select{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.chip{--epica:var(--muted);border:1px solid var(--border);background:var(--surface);border-radius:99px;padding:3px 10px 3px 8px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip .pallino{background:var(--epica)}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--epica) 16%,var(--surface));border-color:var(--epica)}
+.board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start}
+.colonna{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:10px;min-height:140px;transition:outline-color .15s}
+.colonna.sopra{outline:2px dashed var(--accent);outline-offset:-5px}
+.colonna h2{font-size:14px;margin:2px 4px 10px;display:flex;justify-content:space-between;align-items:center}
+.colonna h2>span:first-child{display:flex;align-items:center;gap:8px}
+.conta{color:var(--muted);font-weight:500;font-variant-numeric:tabular-nums}
+.vuoto{color:var(--muted);font-size:13px;text-align:center;margin:24px 0}
+.card{--epica:var(--muted);display:block;background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--epica);border-radius:10px;padding:10px 12px;margin:0 0 8px;cursor:pointer;box-shadow:var(--ombra);transition:transform .1s,border-color .15s}
+.card:hover{border-color:color-mix(in srgb,var(--epica) 55%,var(--border));border-left-color:var(--epica)}
+.card.trascinata{opacity:.45}
+.card h3{font-size:14.5px;line-height:1.35;margin:4px 0 8px;font-weight:600}
+.riga{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.riga.piede{justify-content:space-between}
+.id{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;color:var(--muted);font-weight:600}
+.prio{font-size:11.5px;font-weight:600;padding:0 8px;border-radius:99px;border:1px solid currentColor;line-height:18px}
+.p-alta{color:var(--p-alta)}.p-media{color:var(--p-media)}.p-bassa{color:var(--muted)}
+.tag{font-size:12px;font-weight:600;padding:1px 8px;border-radius:6px;color:color-mix(in srgb,var(--epica) 72%,var(--text));background:color-mix(in srgb,var(--epica) 14%,transparent)}
+.segni{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.segno{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:50%;font-size:11px;font-weight:700}
+.segno.domanda{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.segno.nota{background:var(--surface-2);color:var(--muted)}
+dialog#dialogo{border:0;padding:0;border-radius:14px;width:min(780px,calc(100vw - 24px));max-height:calc(100vh - 32px);background:var(--surface);color:var(--text);box-shadow:0 24px 64px rgba(0,0,0,.35)}
+dialog#dialogo::backdrop{background:rgba(12,16,24,.55)}
+.dlg{padding:18px 22px 24px;border-top:5px solid var(--epica)}
+.dlg-testa{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.chiudi{background:none;border:0;font-size:26px;line-height:1;cursor:pointer;color:var(--muted);padding:2px 8px;border-radius:6px}
+.chiudi:hover{background:var(--surface-2);color:var(--text)}
+.dlg h2{font-size:20px;line-height:1.3;margin:8px 0 4px}
+.dlg h4{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 0 6px;display:flex;gap:8px;align-items:center}
+.dlg p{margin:0 0 8px}
+.meta{color:var(--muted);font-size:13.5px}
+.segmenti{display:inline-flex;border:1px solid var(--border);border-radius:9px;padding:3px;gap:3px;margin:10px 0 14px;background:var(--surface-2);flex-wrap:wrap}
+.segmenti button{border:0;background:none;padding:5px 12px;border-radius:7px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;font-size:14px}
+.segmenti button[aria-checked=true]{background:var(--surface);box-shadow:var(--ombra);font-weight:600;outline:1px solid var(--border)}
+ul.endpoint{list-style:none;padding:0;margin:0;display:grid;gap:4px}
+ul.endpoint code{background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:2px 8px;display:inline-block}
+ul.criteri{list-style:none;padding:0;margin:0}
+ul.criteri li{border-bottom:1px solid var(--border)}
+ul.criteri li:last-child{border-bottom:0}
+ul.criteri label{display:flex;gap:10px;align-items:flex-start;padding:7px 2px;cursor:pointer}
+ul.criteri input{width:17px;height:17px;margin:3px 0 0;flex:none;accent-color:var(--ok)}
+ul.criteri input:checked+span{color:var(--muted);text-decoration:line-through;text-decoration-color:color-mix(in srgb,var(--muted) 60%,transparent)}
+.suggerimento{margin-top:10px;padding:8px 12px;border-radius:8px;background:color-mix(in srgb,var(--ok) 12%,var(--surface));font-size:14px}
+.riquadro{margin-top:14px;padding:10px 14px;border-radius:10px;border:1px solid var(--border);font-size:14px}
+.riquadro strong{display:block;margin-bottom:4px}
+.riquadro p{margin:0}
+.riquadro ul{margin:0;padding-left:18px}
+.riquadro.mock{background:color-mix(in srgb,var(--ok) 7%,var(--surface))}
+.riquadro.domande{background:color-mix(in srgb,var(--warn) 9%,var(--surface));border-color:color-mix(in srgb,var(--warn) 35%,var(--border))}
+.dlg textarea{width:100%;min-height:84px;resize:vertical;background:var(--surface-2);border:1px solid var(--border);border-radius:8px;padding:8px 10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;max-width:calc(100vw - 32px);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10}
+.toast.visibile{opacity:1;transform:translate(-50%,0)}
+@media (max-width:900px){
+  .board{grid-template-columns:1fr}
+  .riepilogo{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .info-corpo{grid-template-columns:1fr}
+  .stato-file{text-align:left}
+}
+@media print{
+  .toolbar,.salvataggio,details.info>summary::after{display:none}
+  .card{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+<noscript>Questa pagina ha bisogno di JavaScript attivo.</noscript>
+<div id="app"></div>
+<script type="application/json" id="stato-salvato">
+{"versione":1,"aggiornatoIl":null,"salvatoIl":null,"ticket":{}}
+</script>
+<script id="codice">
+(function () {
+"use strict";
+
+/* ====================================================================
+   Backlog Electro
+   Lo stato (colonne, spunte, note) vive nel blocco JSON "stato-salvato"
+   qui sopra. "Salva nel file" riscrive l'intero file con lo stato nuovo,
+   cosi' il file si porta dietro l'avanzamento ovunque venga aperto.
+   ==================================================================== */
+
+var DOC_ID = "electro-backlog";
+var CHIAVE_BOZZA = DOC_ID + ":bozza";
+var NOME_FILE_PREDEFINITO = "Backlog_Electro.html";
+
+var COLONNE = [
+  { id: "backlog", nome: "Backlog" },
+  { id: "corso", nome: "In corso" },
+  { id: "completo", nome: "Completato" }
+];
+
+var EPICHE = {
+  FND: { nome: "Fondamenta", colore: "#7c5cff" },
+  UTE: { nome: "Utenti e profilo", colore: "#0e9bb5" },
+  CAT: { nome: "Cataloghi", colore: "#c27a0e" },
+  IMP: { nome: "Impianti", colore: "#2f9050" },
+  TCK: { nome: "Richieste di intervento", colore: "#2f6fdf" },
+  OPE: { nome: "Operazioni e materiali", colore: "#d0582a" },
+  PRZ: { nome: "Prezzi e pagamenti", colore: "#b7369a" },
+  DEB: { nome: "Debito tecnico", colore: "#7a8494" }
+};
+
+var PESO_PRIORITA = { Alta: 3, Media: 2, Bassa: 1 };
+
+// Criteri aggiunti in automatico a ogni ticket che introduce una API (Definition of Done).
+var DOD_API = [
+  "Interfaccia in Electro.Domain, servizio reale in Electro.Core e gemello in Test/Electro.Mock, scelti col flag Mock",
+  "Provato in Swagger con Mock=true e Mock=false"
+];
+
+function T(o) {
+  return Object.assign({ ruoli: [], endpoint: [], criteri: [], mock: null, dipendenze: [], domande: [], api: false }, o);
+}
+
+var TICKETS = [
+  // ---------------------------------------------------------------- Fondamenta
+  T({
+    id: "EL-01", epica: "FND", priorita: "Alta",
+    titolo: "Utente corrente ricavato dal token",
+    ruoli: ["Tutti"],
+    descrizione: "Quasi tutte le nuove API devono sapere chi sta chiamando: il cliente vede solo i suoi impianti, il tecnico solo i ticket a cui è assegnato. Oggi ChangePassword legge il claim NameIdentifier a mano. Serve un punto unico, riusato da tutti i controller.",
+    criteri: [
+      "Extension su ClaimsPrincipal (in Electro.Infrastructure) che restituisce Id utente, ruolo e abilitazione",
+      "Metodi di comodo: è staff (Owner o Admin), è tecnico, è cliente",
+      "AuthController.ChangePassword usa il nuovo helper",
+      "Policy e controlli usano le costanti di Ruolo al posto delle stringhe scritte a mano"
+    ]
+  }),
+  T({
+    id: "EL-02", epica: "FND", priorita: "Alta",
+    titolo: "Vincoli di unicità e lunghezze sul database",
+    ruoli: ["Sviluppo"],
+    descrizione: "Nello schema attuale tutte le stringhe sono nvarchar(max) e non ci sono indici univoci su Username, Ticket.Codice e Materiale.Codice. Due registrazioni contemporanee possono creare lo stesso username e i codici possono duplicarsi.",
+    criteri: [
+      "HasMaxLength sui campi testuali principali (username, codici, nomi, email, telefono, CAP, provincia)",
+      "Indice univoco su Utente.Username, Ticket.Codice e Materiale.Codice",
+      "Verificato che i dati già presenti su ASI_Global rispettino i nuovi vincoli",
+      "Nuova migrazione EF creata e applicata"
+    ],
+    mock: "Nessuna modifica necessaria: i dati mock rispettano già l'unicità."
+  }),
+  T({
+    id: "EL-03", epica: "FND", priorita: "Media",
+    titolo: "Codice ticket generato automaticamente",
+    ruoli: ["Sviluppo"],
+    descrizione: "Ogni richiesta riceve un codice leggibile nel formato TCK-AAAA-NNNN, generato dal backend e mai dal client.",
+    criteri: [
+      "Generatore nel servizio ticket: anno corrente + progressivo a 4 cifre",
+      "Nessun duplicato con richieste contemporanee (indice univoco di EL-02 + nuovo tentativo)",
+      "Il mock genera i codici con la stessa regola"
+    ],
+    mock: "Codici esistenti: TCK-2025-0001 e da TCK-2026-0002 a TCK-2026-0005.",
+    dipendenze: ["EL-02"],
+    domande: ["Il progressivo riparte da 0001 ogni anno o continua? Nei mock oggi continua (2025-0001, poi 2026-0002)."]
+  }),
+
+  // ---------------------------------------------------------------- Utenti e profilo
+  T({
+    id: "EL-04", epica: "UTE", priorita: "Alta", api: true,
+    titolo: "Profilo dell'utente loggato",
+    ruoli: ["Tutti"],
+    descrizione: "Dopo la registrazione l'utente ha solo username e password: la sua AnagraficaUtente non esiste ancora. Servono API per leggere e completare il proprio profilo (nome, contatti, indirizzo).",
+    endpoint: ["GET /api/profilo", "PUT /api/profilo"],
+    criteri: [
+      "GET restituisce utente + anagrafica (anagrafica vuota se non ancora compilata)",
+      "PUT crea l'anagrafica se manca, altrimenti la aggiorna e imposta DataUltimaModifica",
+      "Validazione di email, telefono, CAP (5 cifre) e provincia (2 lettere)",
+      "Modifica concorrente gestita con RowVersion: risposta 409 se i dati sono cambiati nel frattempo"
+    ],
+    mock: "Anagrafica pronta per tutti gli 8 utenti mock.",
+    dipendenze: ["EL-01"]
+  }),
+  T({
+    id: "EL-05", epica: "UTE", priorita: "Bassa", api: true,
+    titolo: "Dati di fatturazione del cliente",
+    ruoli: ["Cliente", "Owner/Admin"],
+    descrizione: "DatiPagamentoUtente (ragione sociale, P.IVA, PEC, codice SDI, IBAN) servono a intestare gli interventi. Sono facoltativi: un privato può non averli.",
+    endpoint: ["GET /api/profilo/fatturazione", "PUT /api/profilo/fatturazione", "GET /api/utenti/{id}/fatturazione"],
+    criteri: [
+      "Il cliente legge e modifica solo i propri dati",
+      "Owner/Admin leggono i dati di qualsiasi cliente",
+      "Controllo formale di P.IVA (11 cifre), codice SDI (7 caratteri) e IBAN"
+    ],
+    mock: "mario.rossi ha dati da privato (codice fiscale + IBAN), giulia.bianchi da azienda (P.IVA, PEC, SDI).",
+    dipendenze: ["EL-01"]
+  }),
+  T({
+    id: "EL-06", epica: "UTE", priorita: "Media", api: true,
+    titolo: "Gestione utenti per Owner e Admin",
+    ruoli: ["Owner", "Admin"],
+    descrizione: "Oggi esiste solo l'elenco degli utenti disabilitati. Serve un elenco completo con filtri, per approvare le nuove registrazioni e gestire lo staff (tecnici e admin).",
+    endpoint: ["GET /api/utenti?ruolo=&abilitato=&cerca=&pagina=", "PUT /api/utenti/{id}/ruolo"],
+    criteri: [
+      "Filtri per ruolo e abilitazione, ricerca per username, nome, cognome ed email",
+      "Paginazione",
+      "Cambio di ruolo consentito solo all'Owner",
+      "L'Owner non può togliersi da solo il ruolo di Owner",
+      "Abilita e disabilita riusano le API esistenti"
+    ],
+    mock: "8 utenti: Owner, Admin, due tecnici e quattro clienti, di cui due disabilitati."
+  }),
+  T({
+    id: "EL-07", epica: "UTE", priorita: "Media",
+    titolo: "Cancellazione di un account con impianti o ticket",
+    ruoli: ["Owner"],
+    descrizione: "Bug. Nel database le chiavi esterne verso Utente sono Restrict: cancellare un utente che possiede impianti, ha aperto ticket o è assegnato come tecnico fa fallire il salvataggio con errore 500. Il mock invece cancella senza controlli.",
+    criteri: [
+      "Decisione presa: blocco con messaggio chiaro oppure disattivazione (soft delete)",
+      "Nessun errore 500: risposta 400/409 con un messaggio comprensibile",
+      "Comportamento allineato tra servizio reale e mock"
+    ],
+    mock: "luca.verdi possiede un impianto dismesso: caso utile da provare.",
+    domande: ["Bloccare la cancellazione, oppure disattivare l'utente e anonimizzarne i dati?"]
+  }),
+
+  // ---------------------------------------------------------------- Cataloghi
+  T({
+    id: "EL-08", epica: "CAT", priorita: "Media", api: true,
+    titolo: "Tipi di impianto",
+    ruoli: ["Tutti (lettura)", "Owner/Admin"],
+    descrizione: "Catalogo dei tipi di impianto (fotovoltaico, elettrico, antintrusione…), usato quando si registra un impianto e nei filtri.",
+    endpoint: ["GET /api/tipi-impianto", "POST /api/tipi-impianto", "PUT /api/tipi-impianto/{id}"],
+    criteri: [
+      "Elenco per tutti gli utenti abilitati; ai clienti solo i tipi attivi",
+      "Creazione, modifica e disattivazione solo Owner/Admin",
+      "Un tipo disattivato non si può scegliere per nuovi impianti ma resta visibile su quelli esistenti"
+    ],
+    mock: "5 tipi, di cui Citofonia disattivato."
+  }),
+  T({
+    id: "EL-09", epica: "CAT", priorita: "Media", api: true,
+    titolo: "Tipologie di richiesta",
+    ruoli: ["Tutti (lettura)", "Owner/Admin"],
+    descrizione: "Catalogo TicketAnagrafica: installazione, manutenzione ordinaria, guasto, sopralluogo. Il cliente la sceglie quando apre una richiesta.",
+    endpoint: ["GET /api/tipologie-ticket", "POST /api/tipologie-ticket", "PUT /api/tipologie-ticket/{id}"],
+    criteri: [
+      "Elenco per tutti gli utenti abilitati; ai clienti solo le tipologie attive",
+      "Creazione, modifica e disattivazione solo Owner/Admin",
+      "Una tipologia disattivata resta visibile sui ticket già aperti"
+    ],
+    mock: "4 tipologie attive."
+  }),
+  T({
+    id: "EL-10", epica: "CAT", priorita: "Alta", api: true,
+    titolo: "Catalogo materiali interno",
+    ruoli: ["Tecnico", "Owner/Admin"],
+    descrizione: "I materiali non si vendono: il catalogo è il listino interno che i tecnici usano per registrare cosa montano e che serve a calcolare il prezzo dell'intervento.",
+    endpoint: ["GET /api/materiali?cerca=&attivi=", "POST /api/materiali", "PUT /api/materiali/{id}"],
+    criteri: [
+      "Ricerca per codice e nome; di default solo materiali attivi",
+      "Accesso per tecnici e staff, non per i clienti",
+      "Creazione, modifica e disattivazione solo Owner/Admin",
+      "Codice materiale univoco (vedi EL-02)",
+      "Cambiare il prezzo di listino non modifica gli interventi già registrati"
+    ],
+    mock: "6 materiali con unità di misura (m, pz); il relè passo-passo è fuori produzione.",
+    dipendenze: ["EL-02"]
+  }),
+
+  // ---------------------------------------------------------------- Impianti
+  T({
+    id: "EL-11", epica: "IMP", priorita: "Alta", api: true,
+    titolo: "Elenco impianti per ruolo",
+    ruoli: ["Cliente", "Tecnico", "Owner/Admin"],
+    descrizione: "Sostituisce lo stub GetInfoImpianti, che oggi restituisce due impianti scritti a mano. Ognuno vede gli impianti che gli competono.",
+    endpoint: ["GET /api/impianti?stato=&tipoId=&proprietarioId="],
+    criteri: [
+      "Il cliente vede solo i propri impianti",
+      "Owner/Admin vedono tutti gli impianti, con filtri per stato, tipo e proprietario",
+      "Il tecnico vede gli impianti dei ticket a cui è assegnato",
+      "Ogni riga ha tipo, stato, indirizzo, proprietario e numero di richieste aperte",
+      "Rimosso lo stub GetInfoImpianti"
+    ],
+    mock: "5 impianti: 2 di mario.rossi, 2 di giulia.bianchi, 1 dismesso di luca.verdi.",
+    dipendenze: ["EL-01"],
+    domande: ["Il tecnico deve vedere tutti gli impianti o solo quelli dei ticket a cui è assegnato?"]
+  }),
+  T({
+    id: "EL-12", epica: "IMP", priorita: "Alta", api: true,
+    titolo: "Dettaglio impianto con storico interventi",
+    ruoli: ["Cliente", "Tecnico", "Owner/Admin"],
+    descrizione: "Scheda dell'impianto con i suoi dati e lo storico di tutte le richieste di intervento.",
+    endpoint: ["GET /api/impianti/{id}"],
+    criteri: [
+      "Dati dell'impianto, tipo, stato e proprietario",
+      "Storico ticket dal più recente: codice, tipologia, stato, date e importo",
+      "404 se l'impianto non esiste, 403 se un cliente apre un impianto non suo"
+    ],
+    mock: "Il fotovoltaico di mario.rossi ha 2 ticket: installazione pagata e guasto pagato in parte.",
+    dipendenze: ["EL-11"]
+  }),
+  T({
+    id: "EL-13", epica: "IMP", priorita: "Alta", api: true,
+    titolo: "Creazione e modifica impianto",
+    ruoli: ["Owner/Admin"],
+    descrizione: "Registrazione di un nuovo impianto di un cliente. Nasce in stato Bozza finché non viene completato il primo intervento.",
+    endpoint: ["POST /api/impianti", "PUT /api/impianti/{id}"],
+    criteri: [
+      "Si possono scegliere solo tipi di impianto attivi",
+      "Il proprietario deve essere un cliente esistente e abilitato",
+      "Stato iniziale Bozza; lo stato non si cambia da qui (vedi EL-14)",
+      "Modifica concorrente gestita con RowVersion"
+    ],
+    mock: "L'antifurto dello showroom di giulia.bianchi è in Bozza.",
+    dipendenze: ["EL-08"],
+    domande: ["Il cliente può registrare da solo un proprio impianto, o lo crea solo l'ufficio?"]
+  }),
+  T({
+    id: "EL-14", epica: "IMP", priorita: "Media", api: true,
+    titolo: "Stato impianto automatico e dismissione",
+    ruoli: ["Tecnico", "Owner/Admin"],
+    descrizione: "Lo stato dell'impianto è un campo calcolato: passa da Bozza ad Attivo da solo quando si completa la prima operazione. Dismesso si imposta a mano (cliente perso, impianto rimosso).",
+    endpoint: ["POST /api/impianti/{id}/dismetti"],
+    criteri: [
+      "Completare un'operazione su un impianto in Bozza lo porta ad Attivo",
+      "Dismissione solo Owner/Admin",
+      "Su un impianto dismesso non si possono aprire nuove richieste"
+    ],
+    mock: "Impianti in tutti e tre gli stati: Bozza (antifurto showroom), Attivo, Dismesso (capannone di luca.verdi).",
+    dipendenze: ["EL-23"]
+  }),
+
+  // ---------------------------------------------------------------- Richieste di intervento
+  T({
+    id: "EL-15", epica: "TCK", priorita: "Alta", api: true,
+    titolo: "Apertura richiesta di intervento",
+    ruoli: ["Cliente", "Owner/Admin per conto del cliente"],
+    descrizione: "Il cliente apre una richiesta su un suo impianto, sceglie la tipologia e descrive il problema. La richiesta nasce in stato Pending, cioè in attesa di approvazione.",
+    endpoint: ["POST /api/ticket"],
+    criteri: [
+      "Solo utenti abilitati",
+      "L'impianto deve appartenere al cliente e non essere dismesso",
+      "La tipologia deve essere attiva",
+      "Codice generato dal backend (EL-03), creatore preso dal token",
+      "Stato Pending, pagamento NonPagato, data di creazione in UTC",
+      "Owner/Admin possono aprire una richiesta per conto di un cliente"
+    ],
+    mock: "TCK-2026-0003 di giulia.bianchi è un esempio di richiesta appena aperta.",
+    dipendenze: ["EL-03", "EL-09", "EL-11"],
+    domande: ["Per una nuova installazione il cliente non ha ancora un impianto: la richiesta crea un impianto in Bozza, oppure la apre l'ufficio?"]
+  }),
+  T({
+    id: "EL-16", epica: "TCK", priorita: "Alta", api: true,
+    titolo: "Approvazione o rifiuto della richiesta",
+    ruoli: ["Owner", "Admin"],
+    descrizione: "Owner o Admin valutano le richieste in attesa. Se approvata la richiesta passa in lavorazione; se rifiutata viene chiusa con un motivo visibile al cliente.",
+    endpoint: ["GET /api/ticket/da-approvare", "POST /api/ticket/{id}/approva", "POST /api/ticket/{id}/rifiuta"],
+    criteri: [
+      "Elenco delle richieste in Pending, dalla più vecchia",
+      "Approva e rifiuta funzionano solo su richieste in Pending",
+      "Il rifiuto richiede un motivo, salvato sul ticket",
+      "Il rifiuto imposta la data di chiusura",
+      "RowVersion impedisce che due admin approvino o rifiutino la stessa richiesta insieme"
+    ],
+    mock: "TCK-2026-0003 è in Pending: si può approvare o rifiutare.",
+    dipendenze: ["EL-15"],
+    domande: ["StatoTicket oggi ha Pending, InEvasione, Completo e Annullato. Approvare significa passare subito a InEvasione, o aggiungiamo gli stati Approvato e Rifiutato? L'enum è salvato come intero: aggiungere valori in coda non rompe i dati esistenti."]
+  }),
+  T({
+    id: "EL-17", epica: "TCK", priorita: "Alta", api: true,
+    titolo: "Assegnazione dei tecnici",
+    ruoli: ["Owner/Admin"],
+    descrizione: "Dopo l'approvazione l'ufficio assegna uno o più tecnici al ticket e indica il responsabile principale.",
+    endpoint: ["POST /api/ticket/{id}/operatori", "DELETE /api/ticket/{id}/operatori/{utenteId}", "PUT /api/ticket/{id}/responsabile"],
+    criteri: [
+      "Si possono assegnare solo utenti con ruolo Technician e abilitati",
+      "Un solo responsabile principale per ticket",
+      "Data di assegnazione salvata",
+      "Niente assegnazioni su ticket completati o annullati"
+    ],
+    mock: "TCK-2025-0001 ha due tecnici (tecnico1 responsabile), TCK-2026-0003 nessuno.",
+    dipendenze: ["EL-16"]
+  }),
+  T({
+    id: "EL-18", epica: "TCK", priorita: "Alta", api: true,
+    titolo: "Elenco ticket per ruolo",
+    ruoli: ["Cliente", "Tecnico", "Owner/Admin"],
+    descrizione: "Ognuno vede le richieste che gli competono, con filtri e paginazione.",
+    endpoint: ["GET /api/ticket?stato=&impiantoId=&da=&a=&pagina="],
+    criteri: [
+      "Il cliente vede i ticket dei propri impianti",
+      "Il tecnico vede i ticket a cui è assegnato",
+      "Owner/Admin vedono tutti i ticket",
+      "Filtri per stato, impianto e intervallo di date; ordinamento dal più recente",
+      "Ogni riga ha codice, tipologia, impianto, stato, data e importo"
+    ],
+    mock: "5 ticket in tutti gli stati: Pending, InEvasione, Completo (2) e Annullato.",
+    dipendenze: ["EL-01"]
+  }),
+  T({
+    id: "EL-19", epica: "TCK", priorita: "Alta", api: true,
+    titolo: "Dettaglio ticket",
+    ruoli: ["Cliente", "Tecnico", "Owner/Admin"],
+    descrizione: "Scheda completa dell'intervento: impianto, tipologia, chi l'ha aperto, tecnici, operazioni con i materiali e riepilogo del prezzo.",
+    endpoint: ["GET /api/ticket/{id}"],
+    criteri: [
+      "Accesso: cliente proprietario, tecnici assegnati, Owner/Admin",
+      "Operazioni in ordine di data, ciascuna con i materiali utilizzati",
+      "Riepilogo prezzo incluso (EL-25)",
+      "404 se il ticket non esiste, 403 se non è di competenza"
+    ],
+    mock: "TCK-2025-0001 è completo: 2 operazioni, 3 righe di materiali, totale 4.552,00 €.",
+    dipendenze: ["EL-18", "EL-25"],
+    domande: ["Le note delle operazioni sono visibili anche al cliente, o sono solo interne?"]
+  }),
+  T({
+    id: "EL-20", epica: "TCK", priorita: "Media", api: true,
+    titolo: "Annullamento della richiesta da parte del cliente",
+    ruoli: ["Cliente", "Owner/Admin"],
+    descrizione: "Il cliente può ritirare una richiesta finché non è stata approvata.",
+    endpoint: ["POST /api/ticket/{id}/annulla"],
+    criteri: [
+      "Il cliente annulla solo le proprie richieste e solo se in Pending",
+      "Stato Annullato e data di chiusura impostata",
+      "Dopo l'approvazione può annullare solo Owner/Admin"
+    ],
+    mock: "TCK-2026-0004 è un esempio di richiesta annullata.",
+    dipendenze: ["EL-15"]
+  }),
+  T({
+    id: "EL-21", epica: "TCK", priorita: "Alta", api: true,
+    titolo: "Chiusura del ticket",
+    ruoli: ["Tecnico", "Owner/Admin"],
+    descrizione: "Quando il lavoro è finito il ticket passa a Completo: si fissa la data di chiusura e si salva l'importo totale calcolato.",
+    endpoint: ["POST /api/ticket/{id}/chiudi"],
+    criteri: [
+      "Non si chiude se ci sono operazioni non completate",
+      "Importo totale calcolato (EL-25) e salvato in ImportoTotale",
+      "Data di chiusura impostata",
+      "Dopo la chiusura operazioni e materiali non sono più modificabili"
+    ],
+    mock: "TCK-2026-0002 ha un'operazione ancora aperta: la chiusura va rifiutata.",
+    dipendenze: ["EL-23", "EL-25"],
+    domande: ["Chi chiude il ticket: il tecnico responsabile, Owner/Admin o entrambi?"]
+  }),
+
+  // ---------------------------------------------------------------- Operazioni e materiali
+  T({
+    id: "EL-22", epica: "OPE", priorita: "Alta", api: true,
+    titolo: "Registrazione delle operazioni",
+    ruoli: ["Tecnico"],
+    descrizione: "Il tecnico assegnato registra cosa ha fatto sull'impianto: una o più operazioni per ticket, con data e note.",
+    endpoint: ["POST /api/ticket/{id}/operazioni", "PUT /api/operazioni/{id}"],
+    criteri: [
+      "Solo i tecnici assegnati al ticket (o Owner/Admin)",
+      "Solo su ticket in lavorazione (InEvasione)",
+      "Descrizione obbligatoria, data dell'intervento e note facoltative",
+      "Un'operazione completata non si modifica più"
+    ],
+    mock: "TCK-2026-0002 ha un'operazione aperta di tecnico2.",
+    dipendenze: ["EL-17"]
+  }),
+  T({
+    id: "EL-23", epica: "OPE", priorita: "Alta", api: true,
+    titolo: "Completamento operazione e manodopera",
+    ruoli: ["Tecnico", "Owner/Admin"],
+    descrizione: "Quando l'operazione è finita il tecnico la chiude indicando il costo della manodopera.",
+    endpoint: ["POST /api/operazioni/{id}/completa"],
+    criteri: [
+      "Data di completamento e costo manodopera (maggiore o uguale a 0, 2 decimali)",
+      "Se l'impianto è in Bozza passa ad Attivo (EL-14)",
+      "Solo tecnici assegnati o Owner/Admin"
+    ],
+    mock: "3 operazioni completate (900 €, 450 € e 120 € di manodopera) e una aperta.",
+    dipendenze: ["EL-22"]
+  }),
+  T({
+    id: "EL-24", epica: "OPE", priorita: "Alta", api: true,
+    titolo: "Log dei materiali utilizzati",
+    ruoli: ["Tecnico", "Owner/Admin"],
+    descrizione: "Per ogni operazione il tecnico registra i materiali usati e le quantità. Il prezzo viene copiato dal listino in quel momento, così i cambi di listino successivi non toccano l'intervento.",
+    endpoint: ["GET /api/operazioni/{id}/materiali", "POST /api/operazioni/{id}/materiali", "DELETE /api/operazioni/{id}/materiali/{rigaId}"],
+    criteri: [
+      "Si possono usare solo materiali attivi",
+      "Quantità maggiore di 0, al massimo 3 decimali",
+      "PrezzoUnitarioStorico copiato dal listino al momento dell'inserimento",
+      "Righe modificabili solo finché l'operazione non è completata"
+    ],
+    mock: "In TCK-2025-0001 il cavo è stato pagato 1,80 €/m mentre il listino oggi è 1,85: è il caso del prezzo storico.",
+    dipendenze: ["EL-10", "EL-22"]
+  }),
+
+  // ---------------------------------------------------------------- Prezzi e pagamenti
+  T({
+    id: "EL-25", epica: "PRZ", priorita: "Alta", api: true,
+    titolo: "Calcolo e visualizzazione del prezzo",
+    ruoli: ["Cliente", "Tecnico", "Owner/Admin"],
+    descrizione: "Il prezzo dell'intervento è la somma dei materiali (quantità × prezzo storico) più la manodopera di tutte le operazioni. Per ora si mostra soltanto: il pagamento arriverà dopo.",
+    endpoint: ["GET /api/ticket/{id}/costi"],
+    criteri: [
+      "Righe materiali: descrizione, quantità, unità, prezzo e subtotale",
+      "Totale materiali, totale manodopera e totale intervento",
+      "Calcolo in un solo punto, riusato da dettaglio ticket, chiusura e mock",
+      "Verifica: TCK-2025-0001 = 4.552,00 € e TCK-2026-0005 = 132,40 €",
+      "Il cliente vede il prezzo dei propri ticket"
+    ],
+    mock: "Importi già coerenti: 3.202,00 € di materiali + 1.350,00 € di manodopera = 4.552,00 € in TCK-2025-0001.",
+    dipendenze: ["EL-24"],
+    domande: [
+      "I prezzi sono IVA inclusa o esclusa? L'IVA va mostrata a parte?",
+      "Arrotondamento a 2 decimali per ogni riga o solo sul totale?"
+    ]
+  }),
+  T({
+    id: "EL-26", epica: "PRZ", priorita: "Media", api: true,
+    titolo: "Visualizzazione dello stato di pagamento",
+    ruoli: ["Cliente", "Owner/Admin"],
+    descrizione: "Il cliente vede quanto ha pagato e quanto resta. Solo lettura: i pagamenti si registreranno in futuro.",
+    criteri: [
+      "Totale, pagato, residuo e stato (NonPagato, PagatoParziale, Pagato, Rimborsato)",
+      "Visibile nell'elenco e nel dettaglio dei ticket",
+      "Residuo calcolato, mai negativo"
+    ],
+    mock: "TCK-2026-0005: 132,40 € di totale, 100,00 € pagati, 32,40 € di residuo.",
+    dipendenze: ["EL-25"]
+  }),
+  T({
+    id: "EL-27", epica: "PRZ", priorita: "Bassa", api: true,
+    titolo: "Registrazione manuale dei pagamenti (futuro)",
+    ruoli: ["Owner/Admin"],
+    descrizione: "L'ufficio registra un incasso (contanti, bonifico…) e lo stato di pagamento del ticket si aggiorna da solo.",
+    endpoint: ["POST /api/ticket/{id}/pagamenti"],
+    criteri: [
+      "Metodo, importo e data del pagamento",
+      "StatoPagamento aggiornato in automatico (parziale o pagato)",
+      "Non si può incassare più del residuo"
+    ],
+    dipendenze: ["EL-26"],
+    domande: ["Il ticket oggi ha un solo ImportoPagato e un solo MetodoPagamento. Se un intervento si paga in più rate o con metodi diversi serve una tabella Pagamenti: la prevediamo?"]
+  }),
+  T({
+    id: "EL-28", epica: "PRZ", priorita: "Bassa",
+    titolo: "Pagamento online degli interventi (futuro)",
+    ruoli: ["Cliente"],
+    descrizione: "Il cliente paga dall'app il residuo di un intervento completato. Da progettare quando i pagamenti manuali sono stabili.",
+    criteri: [
+      "Scelta del provider di pagamento",
+      "Importo deciso dal backend, mai dal client",
+      "Conferma del provider (webhook) che aggiorna lo stato di pagamento"
+    ],
+    dipendenze: ["EL-27"]
+  }),
+
+  // ---------------------------------------------------------------- Debito tecnico
+  T({
+    id: "EL-29", epica: "DEB", priorita: "Alta",
+    titolo: "Chiave JWT fuori dal repository",
+    ruoli: ["Sviluppo"],
+    descrizione: "La chiave che firma i token (AppSettings:Token) è scritta negli appsettings ed è nella history Git: chiunque abbia il repository può firmare token validi.",
+    criteri: [
+      "Chiave in user-secrets per lo sviluppo e in variabile d'ambiente in produzione",
+      "Nuova chiave generata: quella attuale va considerata pubblica",
+      "Auth e Core leggono la stessa chiave"
+    ]
+  }),
+  T({
+    id: "EL-30", epica: "DEB", priorita: "Media",
+    titolo: "Rotte API coerenti",
+    ruoli: ["Sviluppo"],
+    descrizione: "Alcune rotte contengono spazi (Change Password, Delete Account, Enable User, Disable User), c'è un refuso (GetInfoDisabletUser), la cancellazione usa PUT e i controller hanno nomi di azioni (GetInfoUser). Conviene uniformare prima che il front cresca.",
+    criteri: [
+      "Rotte senza spazi e con nomi di risorse (es. /api/auth/password, /api/utenti/{id})",
+      "Verbi HTTP coerenti (DELETE per cancellare)",
+      "Refuso GetInfoDisabletUser corretto",
+      "Front Flutter aggiornato insieme"
+    ],
+    domande: ["Cambio secco delle rotte, o teniamo le vecchie per un periodo?"]
+  }),
+  T({
+    id: "EL-31", epica: "DEB", priorita: "Media",
+    titolo: "Test automatici su prezzo e stati del ticket",
+    ruoli: ["Sviluppo"],
+    descrizione: "Il progetto Electro.AuthJWT.Tests è vuoto. Servono test sulle regole che contano davvero, usando i dati di Electro.Mock: calcolo del prezzo, passaggi di stato del ticket e permessi per ruolo.",
+    criteri: [
+      "Progetto di test nella soluzione",
+      "Test del calcolo prezzo sui ticket mock",
+      "Test dei passaggi di stato ammessi e vietati",
+      "Test dei permessi per ruolo sulle API principali"
+    ],
+    dipendenze: ["EL-25"]
+  })
+];
+
+/* ------------------------------------------------------------------ stato */
+
+var stato = null;          // stato corrente (colonne, spunte, note)
+var statoDaFile = null;    // stato letto dal file all'apertura
+var sporco = false;        // ci sono modifiche non ancora scritte nel file
+var avvisoBozza = false;   // all'apertura e' stata recuperata una bozza dal browser
+var fileHandle = null;     // file scelto col primo salvataggio (Chrome/Edge)
+var aperto = null;         // id del ticket aperto nel dialogo
+var trascinato = null;     // id del ticket trascinato
+var timerToast = null;
+var filtri = { testo: "", epiche: {}, priorita: "" };
+
+function statoVuoto() {
+  return { versione: 1, aggiornatoIl: null, salvatoIl: null, ticket: {} };
+}
+
+function normalizza(s) {
+  var base = statoVuoto();
+  if (!s || typeof s !== "object") return base;
+  if (typeof s.aggiornatoIl === "string") base.aggiornatoIl = s.aggiornatoIl;
+  if (typeof s.salvatoIl === "string") base.salvatoIl = s.salvatoIl;
+  if (s.ticket && typeof s.ticket === "object") {
+    Object.keys(s.ticket).forEach(function (id) {
+      var t = s.ticket[id];
+      if (!t || typeof t !== "object") return;
+      var spunte = {};
+      if (t.spunte && typeof t.spunte === "object") {
+        Object.keys(t.spunte).forEach(function (k) { if (t.spunte[k]) spunte[k] = true; });
+      }
+      base.ticket[id] = {
+        col: COLONNE.some(function (c) { return c.id === t.col; }) ? t.col : "backlog",
+        spunte: spunte,
+        note: typeof t.note === "string" ? t.note : ""
+      };
+    });
+  }
+  return base;
+}
+
+function st(id) {
+  return stato.ticket[id] || { col: "backlog", spunte: {}, note: "" };
+}
+
+function stScrivibile(id) {
+  if (!stato.ticket[id]) stato.ticket[id] = { col: "backlog", spunte: {}, note: "" };
+  return stato.ticket[id];
+}
+
+function criteriDi(t) {
+  return t.api ? t.criteri.concat(DOD_API) : t.criteri;
+}
+
+function avanzamento(t) {
+  var c = criteriDi(t), s = st(t.id).spunte, fatti = 0;
+  for (var i = 0; i < c.length; i++) if (s[i]) fatti++;
+  return { fatti: fatti, totale: c.length };
+}
+
+function leggiJson(testo) {
+  try { return JSON.parse(testo); } catch (e) { return null; }
+}
+
+function salvaBozza() {
+  try { localStorage.setItem(CHIAVE_BOZZA, JSON.stringify(stato)); } catch (e) { /* storage non disponibile */ }
+}
+
+function leggiBozza() {
+  try { var t = localStorage.getItem(CHIAVE_BOZZA); return t ? leggiJson(t) : null; } catch (e) { return null; }
+}
+
+function cancellaBozza() {
+  try { localStorage.removeItem(CHIAVE_BOZZA); } catch (e) { /* storage non disponibile */ }
+}
+
+function modifica(fn, opzioni) {
+  fn();
+  stato.aggiornatoIl = new Date().toISOString();
+  sporco = true;
+  salvaBozza();
+  aggiornaTutto(opzioni);
+}
+
+/* ------------------------------------------------------------ salvataggio */
+
+function nomeFile() {
+  try {
+    var n = decodeURIComponent((location.pathname || "").split("/").pop() || "");
+    if (/\.html?$/i.test(n)) return n;
+  } catch (e) { /* nome non leggibile */ }
+  return NOME_FILE_PREDEFINITO;
+}
+
+// Ricostruisce il file intero: stessa pagina, stesso codice, stato nuovo.
+function htmlDaSalvare(s) {
+  var css = document.getElementById("stile").textContent;
+  var codice = document.getElementById("codice").textContent;
+  var json = JSON.stringify(s).replace(/</g, "\\u003c");
+  var fineScript = "<" + "/script>";
+  return "<!DOCTYPE html>\n" +
+    "<html lang=\"it\">\n<head>\n" +
+    "<meta charset=\"utf-8\">\n" +
+    "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n" +
+    "<title>Backlog Electro</title>\n" +
+    "<style id=\"stile\">" + css + "</style>\n" +
+    "</head>\n<body>\n" +
+    "<noscript>Questa pagina ha bisogno di JavaScript attivo.</noscript>\n" +
+    "<div id=\"app\"></div>\n" +
+    "<script type=\"application/json\" id=\"stato-salvato\">\n" + json + "\n" + fineScript + "\n" +
+    "<script id=\"codice\">" + codice + fineScript + "\n" +
+    "</body>\n</html>\n";
+}
+
+function scarica(html) {
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url;
+  a.download = nomeFile();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+}
+
+function salva() {
+  var daSalvare = JSON.parse(JSON.stringify(stato));
+  daSalvare.salvatoIl = new Date().toISOString();
+  var html = htmlDaSalvare(daSalvare);
+
+  function fatto(messaggio) {
+    stato.salvatoIl = daSalvare.salvatoIl;
+    sporco = false;
+    avvisoBozza = false;
+    cancellaBozza();
+    aggiornaTutto({ dialogo: false });
+    mostraToast(messaggio);
+  }
+
+  function ripiego(messaggio) {
+    scarica(html);
+    fatto(messaggio);
+  }
+
+  if (typeof window.showSaveFilePicker !== "function") {
+    ripiego("Scaricata la copia aggiornata: usala al posto del vecchio file.");
+    return;
+  }
+
+  var scelta = fileHandle ? Promise.resolve(fileHandle) : window.showSaveFilePicker({
+    suggestedName: nomeFile(),
+    types: [{ description: "Pagina HTML", accept: { "text/html": [".html", ".htm"] } }]
+  });
+
+  scelta.then(function (handle) {
+    fileHandle = handle;
+    return handle.createWritable().then(function (w) {
+      return w.write(html).then(function () { return w.close(); });
+    }).then(function () {
+      fatto("Salvato in " + handle.name + ".");
+    });
+  }).catch(function (e) {
+    if (e && e.name === "AbortError") return; // l'utente ha annullato
+    fileHandle = null;
+    ripiego("Non ho potuto sovrascrivere il file: ho scaricato la copia aggiornata.");
+  });
+}
+
+/* --------------------------------------------------------------- render */
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+function formattaData(iso) {
+  try { return new Date(iso).toLocaleString("it-IT", { dateStyle: "medium", timeStyle: "short" }); }
+  catch (e) { return iso; }
+}
+
+function $(id) { return document.getElementById(id); }
+
+function linkTicket(id) {
+  return "<button type=\"button\" class=\"link\" data-apri=\"" + id + "\">" + id + "</button>";
+}
+
+function monta() {
+  var conDomande = TICKETS.filter(function (t) { return t.domande.length; });
+  var domande = conDomande.map(function (t) {
+    return t.domande.map(function (d) { return "<li>" + linkTicket(t.id) + " " + esc(d) + "</li>"; }).join("");
+  }).join("");
+
+  $("app").innerHTML =
+    "<div class=\"pagina\">" +
+      "<header class=\"testata\">" +
+        "<div><h1>Electro · Backlog sviluppo</h1>" +
+        "<p class=\"sottotitolo\">Ticket backend del gestionale interventi su impianti · creato il 10 dicembre 2026</p></div>" +
+        "<div class=\"salvataggio\"><div class=\"stato-file\" id=\"stato-file\" aria-live=\"polite\"></div>" +
+        "<button type=\"button\" class=\"primario\" data-azione=\"salva\">Salva nel file</button></div>" +
+      "</header>" +
+      "<div id=\"avviso\"></div>" +
+      "<section class=\"riepilogo\" id=\"riepilogo\" aria-label=\"Riepilogo\"></section>" +
+      "<details class=\"info\">" +
+        "<summary>Decisioni, regole e domande aperte (" + conDomande.length + " ticket con domande)</summary>" +
+        "<div class=\"info-corpo\">" +
+          "<div>" +
+            "<h3>Decisioni prese</h3><ul>" +
+              "<li>Electro è un gestionale degli interventi su impianti: non si vendono materiali.</li>" +
+              "<li>I materiali sono un listino interno: servono a registrare cosa si usa e a calcolare il prezzo.</li>" +
+              "<li>Il cliente apre una richiesta di intervento, Owner o Admin la approvano.</li>" +
+              "<li>Per ora il prezzo si mostra soltanto; il pagamento degli interventi arriverà dopo.</li>" +
+            "</ul>" +
+            "<h3>Definition of done per ogni nuova API</h3><ul>" +
+              "<li>Interfaccia in <code>Electro.Domain/Interfaces</code></li>" +
+              "<li>Servizio reale in <code>Electro.Core/Services</code></li>" +
+              "<li>Gemello in <code>Test/Electro.Mock/Services</code> con gli stessi messaggi</li>" +
+              "<li>Scelta reale/mock col flag <code>Mock</code> in <code>Program.cs</code></li>" +
+              "<li>Autorizzazione con le policy esistenti; provata in Swagger con <code>Mock=true</code> e <code>Mock=false</code></li>" +
+            "</ul>" +
+          "</div>" +
+          "<div>" +
+            "<h3>Come si salva l'avanzamento</h3>" +
+            "<p>Colonne, spunte e note restano <strong>dentro questo file</strong> quando premi <strong>Salva nel file</strong> (o Ctrl+S).</p><ul>" +
+              "<li>Chrome ed Edge: al primo salvataggio scegli questo stesso file per sovrascriverlo, poi salva direttamente.</li>" +
+              "<li>Firefox, Safari e telefono: scarica una copia aggiornata; usa quella al posto della vecchia.</li>" +
+              "<li>Puoi mandare il file su Telegram: chi lo apre su un altro PC vede lo stesso avanzamento.</li>" +
+              "<li>Se chiudi senza salvare, le modifiche restano solo in questo browser e te le ripropongo alla riapertura.</li>" +
+            "</ul>" +
+            "<h3>Domande aperte</h3><ul>" + domande + "</ul>" +
+          "</div>" +
+        "</div>" +
+      "</details>" +
+      "<div class=\"toolbar\">" +
+        "<input type=\"search\" id=\"cerca\" placeholder=\"Cerca per codice, titolo, endpoint…\" aria-label=\"Cerca ticket\">" +
+        "<select id=\"filtro-priorita\" aria-label=\"Filtra per priorità\">" +
+          "<option value=\"\">Tutte le priorità</option><option>Alta</option><option>Media</option><option>Bassa</option>" +
+        "</select>" +
+        "<button type=\"button\" class=\"secondario\" data-azione=\"azzera\">Azzera filtri</button>" +
+        "<div class=\"chips\" id=\"chips\" aria-label=\"Filtra per area\"></div>" +
+      "</div>" +
+      "<main class=\"board\" id=\"board\"></main>" +
+    "</div>" +
+    "<dialog id=\"dialogo\" aria-labelledby=\"dlg-titolo\"></dialog>" +
+    "<div class=\"toast\" id=\"toast\" role=\"status\" aria-live=\"polite\"></div>";
+}
+
+function renderStatoFile() {
+  var el = $("stato-file");
+  el.classList.toggle("sporco", sporco);
+  if (sporco) {
+    el.innerHTML = "<strong>Modifiche non salvate nel file</strong>Premi Salva nel file (Ctrl+S)";
+  } else {
+    el.innerHTML = "<strong>Tutto salvato nel file</strong>" +
+      (stato.salvatoIl ? "Ultimo salvataggio: " + esc(formattaData(stato.salvatoIl)) : "Nessuna modifica ancora");
+  }
+}
+
+function renderAvviso() {
+  $("avviso").innerHTML = avvisoBozza
+    ? "<div class=\"avviso\"><span>Ho recuperato da questo browser modifiche che non erano state salvate nel file.</span>" +
+      "<button type=\"button\" class=\"secondario\" data-azione=\"scarta-bozza\">Scartale e usa il file</button></div>"
+    : "";
+}
+
+function renderRiepilogo() {
+  var conta = { backlog: 0, corso: 0, completo: 0 }, fatti = 0, totale = 0;
+  TICKETS.forEach(function (t) {
+    conta[st(t.id).col]++;
+    var a = avanzamento(t);
+    fatti += a.fatti;
+    totale += a.totale;
+  });
+  var pctTicket = Math.round(conta.completo / TICKETS.length * 100);
+  var pctCriteri = totale ? Math.round(fatti / totale * 100) : 0;
+  $("riepilogo").innerHTML =
+    "<div class=\"kpi\"><div class=\"lab\"><i class=\"pallino backlog\"></i>Backlog</div><div class=\"val\">" + conta.backlog + "</div></div>" +
+    "<div class=\"kpi\"><div class=\"lab\"><i class=\"pallino corso\"></i>In corso</div><div class=\"val\">" + conta.corso + "</div></div>" +
+    "<div class=\"kpi\"><div class=\"lab\"><i class=\"pallino completo\"></i>Completati</div><div class=\"val\">" + conta.completo +
+      " <small>/ " + TICKETS.length + "</small></div><div class=\"barra\"><span style=\"width:" + pctTicket + "%\"></span></div></div>" +
+    "<div class=\"kpi\"><div class=\"lab\">Criteri spuntati</div><div class=\"val\">" + fatti +
+      " <small>/ " + totale + " · " + pctCriteri + "%</small></div><div class=\"barra\"><span style=\"width:" + pctCriteri + "%\"></span></div></div>";
+}
+
+function renderChips() {
+  $("chips").innerHTML = Object.keys(EPICHE).map(function (k) {
+    var n = TICKETS.filter(function (t) { return t.epica === k; }).length;
+    return "<button type=\"button\" class=\"chip\" data-epica=\"" + k + "\" aria-pressed=\"" + (filtri.epiche[k] ? "true" : "false") +
+      "\" style=\"--epica:" + EPICHE[k].colore + "\"><i class=\"pallino\"></i>" + esc(EPICHE[k].nome) + " · " + n + "</button>";
+  }).join("");
+}
+
+function passaFiltri(t) {
+  var epicheAttive = Object.keys(filtri.epiche);
+  if (epicheAttive.length && !filtri.epiche[t.epica]) return false;
+  if (filtri.priorita && t.priorita !== filtri.priorita) return false;
+  if (filtri.testo) {
+    var testo = [t.id, t.titolo, t.descrizione].concat(t.endpoint, t.criteri, st(t.id).note).join(" ").toLowerCase();
+    if (testo.indexOf(filtri.testo.toLowerCase()) === -1) return false;
+  }
+  return true;
+}
+
+function ordina(a, b) {
+  return (PESO_PRIORITA[b.priorita] - PESO_PRIORITA[a.priorita]) || (a.id < b.id ? -1 : 1);
+}
+
+function card(t) {
+  var ep = EPICHE[t.epica], a = avanzamento(t), s = st(t.id);
+  var pct = a.totale ? Math.round(a.fatti / a.totale * 100) : 0;
+  return "<article class=\"card\" tabindex=\"0\" draggable=\"true\" data-id=\"" + t.id + "\" style=\"--epica:" + ep.colore + "\">" +
+    "<div class=\"riga\"><span class=\"id\">" + t.id + "</span><span class=\"prio p-" + t.priorita.toLowerCase() + "\">" + t.priorita + "</span></div>" +
+    "<h3>" + esc(t.titolo) + "</h3>" +
+    "<div class=\"riga piede\"><span class=\"tag\">" + esc(ep.nome) + "</span><span class=\"segni\">" +
+      (t.domande.length ? "<span class=\"segno domanda\" title=\"Ha domande aperte\">?</span>" : "") +
+      (s.note.trim() ? "<span class=\"segno nota\" title=\"Ha note\">✎</span>" : "") +
+      "<span title=\"Criteri spuntati\">" + a.fatti + "/" + a.totale + "</span></span></div>" +
+    "<div class=\"barra mini\"><span style=\"width:" + pct + "%\"></span></div>" +
+  "</article>";
+}
+
+function renderBoard() {
+  var visibili = TICKETS.filter(passaFiltri);
+  $("board").innerHTML = COLONNE.map(function (col) {
+    var lista = visibili.filter(function (t) { return st(t.id).col === col.id; }).sort(ordina);
+    var tot = TICKETS.filter(function (t) { return st(t.id).col === col.id; }).length;
+    var vuoto = tot === 0 ? (col.id === "backlog" ? "Nessun ticket" : "Trascina qui un ticket") : "Nessun ticket con questi filtri";
+    return "<section class=\"colonna\" data-col=\"" + col.id + "\" aria-label=\"" + col.nome + "\">" +
+      "<h2><span><i class=\"pallino " + col.id + "\"></i>" + col.nome + "</span><span class=\"conta\">" +
+        (lista.length === tot ? tot : lista.length + " di " + tot) + "</span></h2>" +
+      (lista.length ? lista.map(card).join("") : "<p class=\"vuoto\">" + vuoto + "</p>") +
+    "</section>";
+  }).join("");
+}
+
+function renderDialogo() {
+  var t = TICKETS.filter(function (x) { return x.id === aperto; })[0];
+  if (!t) return;
+  var ep = EPICHE[t.epica], s = st(t.id), c = criteriDi(t), a = avanzamento(t);
+  var d = $("dialogo");
+  d.style.setProperty("--epica", ep.colore);
+  d.innerHTML =
+    "<div class=\"dlg\">" +
+      "<div class=\"dlg-testa\"><div class=\"riga\"><span class=\"id\">" + t.id + "</span>" +
+        "<span class=\"prio p-" + t.priorita.toLowerCase() + "\">" + t.priorita + "</span>" +
+        "<span class=\"tag\" style=\"--epica:" + ep.colore + "\">" + esc(ep.nome) + "</span></div>" +
+        "<button type=\"button\" class=\"chiudi\" data-azione=\"chiudi\" aria-label=\"Chiudi\">×</button></div>" +
+      "<h2 id=\"dlg-titolo\">" + esc(t.titolo) + "</h2>" +
+      "<p class=\"meta\">Ruoli: " + esc(t.ruoli.join(", ")) +
+        (t.dipendenze.length ? " · Dipende da: " + t.dipendenze.map(linkTicket).join(", ") : "") + "</p>" +
+      "<div class=\"segmenti\" role=\"radiogroup\" aria-label=\"Stato del ticket\">" +
+        COLONNE.map(function (col) {
+          return "<button type=\"button\" role=\"radio\" aria-checked=\"" + (s.col === col.id) + "\" data-col=\"" + col.id + "\">" +
+            "<i class=\"pallino " + col.id + "\"></i>" + col.nome + "</button>";
+        }).join("") +
+      "</div>" +
+      "<p>" + esc(t.descrizione) + "</p>" +
+      (t.endpoint.length ? "<h4>Endpoint proposti</h4><ul class=\"endpoint\">" +
+        t.endpoint.map(function (e) { return "<li><code>" + esc(e) + "</code></li>"; }).join("") + "</ul>" : "") +
+      "<h4>Criteri di accettazione <span>" + a.fatti + "/" + a.totale + "</span></h4>" +
+      "<ul class=\"criteri\">" + c.map(function (testo, i) {
+        return "<li><label><input type=\"checkbox\" data-criterio=\"" + i + "\"" + (s.spunte[i] ? " checked" : "") + "><span>" + esc(testo) + "</span></label></li>";
+      }).join("") + "</ul>" +
+      (a.fatti === a.totale && s.col !== "completo"
+        ? "<div class=\"suggerimento\">Tutti i criteri sono spuntati. <button type=\"button\" class=\"link\" data-col=\"completo\">Sposta in Completato</button></div>" : "") +
+      (t.mock ? "<div class=\"riquadro mock\"><strong>Dati mock pronti</strong><p>" + esc(t.mock) + "</p></div>" : "") +
+      (t.domande.length ? "<div class=\"riquadro domande\"><strong>Da decidere</strong><ul>" +
+        t.domande.map(function (q) { return "<li>" + esc(q) + "</li>"; }).join("") + "</ul></div>" : "") +
+      "<h4><label for=\"note\">Note</label></h4>" +
+      "<textarea id=\"note\" rows=\"3\" placeholder=\"Appunti, decisioni prese, link…\">" + esc(s.note) + "</textarea>" +
+    "</div>";
+}
+
+function aggiornaTutto(opzioni) {
+  renderStatoFile();
+  renderAvviso();
+  renderRiepilogo();
+  renderBoard();
+  if (aperto && !(opzioni && opzioni.dialogo === false)) renderDialogo();
+}
+
+function apriDialogo(id) {
+  aperto = id;
+  renderDialogo();
+  var d = $("dialogo");
+  if (!d.open) d.showModal();
+  d.scrollTop = 0;
+}
+
+function chiudiDialogo() {
+  var d = $("dialogo");
+  if (d.open) d.close();
+}
+
+function mostraToast(msg) {
+  var t = $("toast");
+  t.textContent = msg;
+  t.classList.add("visibile");
+  clearTimeout(timerToast);
+  timerToast = setTimeout(function () { t.classList.remove("visibile"); }, 4500);
+}
+
+/* --------------------------------------------------------------- eventi */
+
+function collega() {
+  var app = $("app");
+
+  app.addEventListener("click", function (e) {
+    var el = e.target;
+    if (el.id === "dialogo") { chiudiDialogo(); return; } // click sullo sfondo del dialogo
+
+    var azione = el.closest("[data-azione]");
+    if (azione) {
+      var cosa = azione.getAttribute("data-azione");
+      if (cosa === "salva") salva();
+      else if (cosa === "chiudi") chiudiDialogo();
+      else if (cosa === "azzera") {
+        filtri = { testo: "", epiche: {}, priorita: "" };
+        $("cerca").value = "";
+        $("filtro-priorita").value = "";
+        renderChips();
+        renderBoard();
+      } else if (cosa === "scarta-bozza") {
+        stato = normalizza(JSON.parse(JSON.stringify(statoDaFile)));
+        sporco = false;
+        avvisoBozza = false;
+        cancellaBozza();
+        aggiornaTutto();
+        mostraToast("Uso lo stato salvato nel file.");
+      }
+      return;
+    }
+
+    var apri = el.closest("[data-apri]");
+    if (apri) { apriDialogo(apri.getAttribute("data-apri")); return; }
+
+    var chip = el.closest("[data-epica]");
+    if (chip) {
+      var k = chip.getAttribute("data-epica");
+      if (filtri.epiche[k]) delete filtri.epiche[k]; else filtri.epiche[k] = true;
+      renderChips();
+      renderBoard();
+      return;
+    }
+
+    var colonna = el.closest("#dialogo [data-col]");
+    if (colonna && aperto) {
+      var nuova = colonna.getAttribute("data-col");
+      if (st(aperto).col !== nuova) modifica(function () { stScrivibile(aperto).col = nuova; });
+      return;
+    }
+
+    var c = el.closest(".card");
+    if (c) apriDialogo(c.getAttribute("data-id"));
+  });
+
+  app.addEventListener("keydown", function (e) {
+    var c = e.target.closest && e.target.closest(".card");
+    if (c && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      apriDialogo(c.getAttribute("data-id"));
+    }
+  });
+
+  app.addEventListener("change", function (e) {
+    var el = e.target;
+    if (el.matches("[data-criterio]") && aperto) {
+      var i = el.getAttribute("data-criterio");
+      modifica(function () {
+        var s = stScrivibile(aperto);
+        if (el.checked) s.spunte[i] = true; else delete s.spunte[i];
+      });
+      var dopo = $("dialogo").querySelector("[data-criterio=\"" + i + "\"]");
+      if (dopo) dopo.focus();
+    } else if (el.id === "filtro-priorita") {
+      filtri.priorita = el.value;
+      renderBoard();
+    }
+  });
+
+  app.addEventListener("input", function (e) {
+    var el = e.target;
+    if (el.id === "cerca") {
+      filtri.testo = el.value.trim();
+      renderBoard();
+    } else if (el.id === "note" && aperto) {
+      var valore = el.value;
+      modifica(function () { stScrivibile(aperto).note = valore; }, { dialogo: false });
+    }
+  });
+
+  app.addEventListener("dragstart", function (e) {
+    var c = e.target.closest && e.target.closest(".card");
+    if (!c) return;
+    trascinato = c.getAttribute("data-id");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", trascinato);
+    c.classList.add("trascinata");
+  });
+
+  app.addEventListener("dragend", function () {
+    trascinato = null;
+    Array.prototype.forEach.call(app.querySelectorAll(".trascinata, .sopra"), function (x) {
+      x.classList.remove("trascinata", "sopra");
+    });
+  });
+
+  app.addEventListener("dragover", function (e) {
+    var col = e.target.closest && e.target.closest(".colonna");
+    if (!col || !trascinato) return;
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    Array.prototype.forEach.call(app.querySelectorAll(".colonna.sopra"), function (x) {
+      if (x !== col) x.classList.remove("sopra");
+    });
+    col.classList.add("sopra");
+  });
+
+  app.addEventListener("drop", function (e) {
+    var col = e.target.closest && e.target.closest(".colonna");
+    if (!col) return;
+    e.preventDefault();
+    var id = e.dataTransfer.getData("text/plain") || trascinato;
+    var nuova = col.getAttribute("data-col");
+    col.classList.remove("sopra");
+    if (id && st(id).col !== nuova) modifica(function () { stScrivibile(id).col = nuova; });
+  });
+
+  $("dialogo").addEventListener("close", function () { aperto = null; });
+
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+      e.preventDefault();
+      salva();
+    }
+  });
+
+  window.addEventListener("beforeunload", function (e) {
+    if (!sporco) return;
+    e.preventDefault();
+    e.returnValue = "";
+  });
+}
+
+/* ---------------------------------------------------------------- avvio */
+
+function avvia() {
+  statoDaFile = normalizza(leggiJson($("stato-salvato").textContent));
+  var grezza = leggiBozza();
+  var bozza = grezza ? normalizza(grezza) : null;
+
+  // La bozza del browser vince solo se e' piu' recente dello stato scritto nel file.
+  if (bozza && bozza.aggiornatoIl && (!statoDaFile.aggiornatoIl || bozza.aggiornatoIl > statoDaFile.aggiornatoIl)) {
+    stato = bozza;
+    stato.salvatoIl = statoDaFile.salvatoIl;
+    sporco = true;
+    avvisoBozza = true;
+  } else {
+    stato = normalizza(JSON.parse(JSON.stringify(statoDaFile)));
+    cancellaBozza();
+  }
+
+  monta();
+  collega();
+  renderChips();
+  aggiornaTutto();
+}
+
+// Usato solo per verificare il salvataggio dalla console del browser.
+window.electroBacklog = {
+  esportaHtml: function () { return htmlDaSalvare(stato); }
+};
+
+avvia();
+})();
+</script>
+</body>
+</html>

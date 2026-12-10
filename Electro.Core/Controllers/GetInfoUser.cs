@@ -1,5 +1,5 @@
-using Electro.Core.Dto;
-using Electro.Core.Services;
+using Electro.Domain.Dto;
+using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -12,9 +12,10 @@ namespace Electro.Core.Controllers
     [Authorize(Policy = "UserEnabled")]
     public class GetInfoUser : ControllerBase
     {
-        private readonly InfoUserServices info;
+        // Interfaccia: in base al flag "Mock" arriva il servizio reale o quello mock.
+        private readonly IInfoUserServices info;
 
-        public GetInfoUser(InfoUserServices info)
+        public GetInfoUser(IInfoUserServices info)
         {
             this.info = info;
         }
