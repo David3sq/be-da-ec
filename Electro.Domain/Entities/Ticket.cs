@@ -6,9 +6,11 @@ namespace Electro.Domain.Entities
     public class Ticket
     {
         public int Id { get; set; }
+        [MaxLength(20)]
         public string Codice { get; set; } = string.Empty;
         public DateTime DataCreazione { get; set; } = DateTime.UtcNow;
         public DateTime? DataChiusura { get; set; }
+        [MaxLength(200)]
         public string? Note { get; set; }
 
         public StatoTicket Stato { get; set; } = StatoTicket.Pending;

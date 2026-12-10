@@ -44,6 +44,18 @@ namespace Electro.Infrastructure.Data
             modelBuilder.Entity<Ticket>()
                         .Property(t => t.ImportoPagato).HasPrecision(18, 2);
 
+            // ---- Indici univoci: il database rifiuta i duplicati ----
+            // Funzionano solo su colonne con MaxLength (SQL Server non indicizza nvarchar(max)).
+            // Con la collation predefinita il confronto ignora maiuscole/minuscole: "Mario" e "mario" sono lo stesso username.
+            modelBuilder.Entity<Utente>()
+                        .HasIndex(u => u.Username).IsUnique();
+
+            modelBuilder.Entity<Ticket>()
+                        .HasIndex(t => t.Codice).IsUnique();
+
+            modelBuilder.Entity<Materiale>()
+                        .HasIndex(m => m.Codice).IsUnique();
+
             // ---- Chiave composta per la tabella di join (obbligatoria) ----
             modelBuilder.Entity<TicketOperatore>()
                         .HasKey(to => new { to.TicketId, to.UtenteId });

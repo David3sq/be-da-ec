@@ -6,9 +6,11 @@ namespace Electro.Domain.Entities
     public class Utente
     {
         public int Id { get; set; }
+        [MaxLength(50)]
         public string Username { get; set; } = string.Empty;
         public byte[] PasswordHash { get; set; } = [];
         public byte[] PasswordSalt { get; set; } = [];
+        [MaxLength(20)]
         public string Role { get; set; } = Ruolo.User;
         public bool IsEnabled { get; set; } = false;
 

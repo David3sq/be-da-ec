@@ -5,10 +5,12 @@ namespace Electro.Domain.Entities
     public class Operazione
     {
         public int Id { get; set; }
+        [MaxLength(200)]
         public string Descrizione { get; set; } = string.Empty;
         public DateTime? DataIntervento { get; set; }
         public DateTime? DataCompletamento { get; set; }
         public decimal? CostoManodopera { get; set; }
+        [MaxLength(200)]
         public string? Note { get; set; }
 
         // FK verso Ticket
