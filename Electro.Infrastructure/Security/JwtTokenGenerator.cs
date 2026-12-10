@@ -26,7 +26,7 @@ namespace Electro.Infrastructure.Security
                 new Claim(ClaimTypes.NameIdentifier, utente.Id.ToString()),
                 new Claim(ClaimTypes.Name, utente.Username),
                 new Claim(ClaimTypes.Role, utente.Role),
-                new Claim("IsEnabled", utente.IsEnabled.ToString())
+                new Claim(ChiChiama.ClaimAbilitato, utente.IsEnabled.ToString())
             };
 
             SymmetricSecurityKey key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenKey));

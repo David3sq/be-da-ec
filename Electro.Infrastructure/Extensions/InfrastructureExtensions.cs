@@ -1,4 +1,6 @@
-﻿using Electro.Infrastructure.Data;
+﻿using Electro.Domain.Models;
+using Electro.Infrastructure.Data;
+using Electro.Infrastructure.Security;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -65,19 +67,19 @@ namespace Electro.Infrastructure.Extensions
             services.AddAuthorization(options =>
             {
                 options.AddPolicy("Owner", policy =>
-                    policy.RequireRole("Owner"));
+                    policy.RequireRole(Ruolo.Owner));
 
                 options.AddPolicy("Admin", policy =>
-                    policy.RequireRole("Owner", "Admin"));
+                    policy.RequireRole(Ruolo.Owner, Ruolo.Admin));
 
                 options.AddPolicy("Technician", policy =>
-                    policy.RequireRole("Owner", "Admin", "Technician"));
+                    policy.RequireRole(Ruolo.Owner, Ruolo.Admin, Ruolo.Tech));
 
                 options.AddPolicy("User", policy =>
-                    policy.RequireRole("Owner", "Admin", "Technician", "User"));
+                    policy.RequireRole(Ruolo.Owner, Ruolo.Admin, Ruolo.Tech, Ruolo.User));
 
                 options.AddPolicy("UserEnabled", policy =>
-                    policy.RequireClaim("IsEnabled", "True"));
+                    policy.RequireClaim(ChiChiama.ClaimAbilitato, bool.TrueString));
             });
 
             return services;

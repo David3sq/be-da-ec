@@ -1,10 +1,11 @@
 using Electro.AuthJWT.Dto;
 using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
+using Electro.Domain.Models;
 using Electro.Domain.Shared;
+using Electro.Infrastructure.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using System.Security.Claims;
 
 namespace Electro.AuthJWT.Controllers
 {
@@ -52,7 +53,7 @@ namespace Electro.AuthJWT.Controllers
 
         [HttpPut("Delete Account")]
         [EndpointDescription("Delete Account")]
-        [Authorize(Roles = "Owner")]
+        [Authorize(Roles = Ruolo.Owner)]
         public async Task<ActionResult<ServiceResponse<bool>>> DeleteAccount(UtentiDto utenti)
         {
             var response = await auth.DeleteAccount(utenti.Username, utenti.Password);
@@ -67,12 +68,7 @@ namespace Electro.AuthJWT.Controllers
         [EndpointDescription("Change Password")]
         public async Task<ActionResult<ServiceResponse<string>>> ChangePassword(CambioPasswordDto dto)
         {
-            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var utenteId))
-            {
-                return Unauthorized();
-            }
-
-            var response = await auth.ChangePassword(utenteId, dto.PasswordAttuale, dto.NuovaPassword);
+            var response = await auth.ChangePassword(User.IdUtente(), dto.PasswordAttuale, dto.NuovaPassword);
             if (!response.Success)
             {
                 return BadRequest(response);
@@ -82,7 +78,7 @@ namespace Electro.AuthJWT.Controllers
 
         [HttpPost("Enable User")]
         [EndpointDescription("Enable User")]
-        [Authorize(Roles = "Owner")]
+        [Authorize(Roles = Ruolo.Owner)]
         public async Task<ActionResult<ServiceResponse<bool>>> EnableUser(UtentiDto utenti)
         {
             var response = await auth.EnableUser(utenti.Username);
@@ -95,7 +91,7 @@ namespace Electro.AuthJWT.Controllers
 
         [HttpPost("Disable User")]
         [EndpointDescription("Disable User")]
-        [Authorize(Roles = "Owner")]
+        [Authorize(Roles = Ruolo.Owner)]
         public async Task<ActionResult<ServiceResponse<bool>>> DisableUser(UtentiDto utenti)
         {
             var response = await auth.DisableUser(utenti.Username);
