@@ -1,6 +1,6 @@
 using System.Text;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Electro.AuthJWT.Services;
 using Electro.Domain.Interfaces;
@@ -34,8 +34,6 @@ else
     builder.Services.AddScoped<IAuthService, AuthService>();
 }
 
-builder.Services.AddAutoMapper(typeof(Program));
-
 // CORS: serve solo al client Flutter Web. E' solo a scopo di testing in sviluppo, non va usato in produzione.
 builder.Services.AddCors(options =>
 {
@@ -60,19 +58,9 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer"
     });
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
 

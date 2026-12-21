@@ -3,7 +3,7 @@ using Electro.Domain.Interfaces;
 using Electro.Infrastructure.Extensions;
 using Electro.Mock.Data;
 using Electro.Mock.Services;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 
 // Nome della policy CORS usata solo in sviluppo.
 const string DevCorsPolicy = "ElectroDevCors";
@@ -59,19 +59,9 @@ builder.Services.AddSwaggerGen(options =>
         Scheme = "bearer"
     });
 
-    options.AddSecurityRequirement(new OpenApiSecurityRequirement
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
     {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
-                {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
     });
 });
 
