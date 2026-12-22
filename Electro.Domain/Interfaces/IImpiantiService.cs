@@ -10,5 +10,6 @@ namespace Electro.Domain.Interfaces
         Task<ServiceResponse<ImpiantoDto>> GetDettaglio(ClaimsPrincipal chiamante, int id);
         Task<ServiceResponse<ImpiantoDto>> CreateImpianto(NuovoImpiantoDto dto);
         Task<ServiceResponse<ImpiantoDto>> UpdateImpianto(int id, AggiornaImpiantoDto dto);
+        Task<ServiceResponse<ImpiantoDto>> Dismetti(int id, VersioneDto dto);
     }
 }

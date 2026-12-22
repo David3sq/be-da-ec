@@ -96,6 +96,20 @@ namespace Electro.Core.Services
             return await Salva(impianto, "Impianto aggiornato");
         }
 
+        public async Task<ServiceResponse<ImpiantoDto>> Dismetti(int id, VersioneDto dto)
+        {
+            var impianto = await _context.Impianti
+                .Include(i => i.Ticket.Where(t => t.Stato == StatoTicket.Pending || t.Stato == StatoTicket.InEvasione))
+                .FirstOrDefaultAsync(i => i.Id == id);
+
+            if (impianto is null)
+                return ServiceResponse<ImpiantoDto>.NonTrovato("Impianto non trovato");
+
+            return impianto.Dismetti(dto.RowVersion) is { } blocco
+                ? ServiceResponse<ImpiantoDto>.InConflitto(blocco)
+                : await Salva(impianto, "Impianto dismesso");
+        }
+
         private async Task<Dictionary<string, string>> Controlla(NuovoImpiantoDto dto, Impianto? attuale)
         {
             var errori = new Dictionary<string, string>();
@@ -137,7 +151,7 @@ namespace Electro.Core.Services
         {
             Success = false,
             Conflitto = true,
-            Message = "L'impianto è stato modificato nel frattempo: ricaricalo e riprova."
+            Message = RegoleImpianto.Modificato
         };
 
         private static ServiceResponse<ImpiantoDto> NonValido(Dictionary<string, string> errori) => new()

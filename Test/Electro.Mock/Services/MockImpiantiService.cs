@@ -101,7 +101,7 @@ namespace Electro.Mock.Services
                     {
                         Success = false,
                         Conflitto = true,
-                        Message = "L'impianto è stato modificato nel frattempo: ricaricalo e riprova."
+                        Message = RegoleImpianto.Modificato
                     });
                 }
 
@@ -111,6 +111,24 @@ namespace Electro.Mock.Services
                     return Task.FromResult(NonValido(errori));
 
                 return Task.FromResult(Salva(impianto, dto, "Impianto aggiornato"));
+            }
+        }
+
+        public Task<ServiceResponse<ImpiantoDto>> Dismetti(int id, VersioneDto dto)
+        {
+            lock (_db.Sync)
+            {
+                var impianto = _db.Impianti.FirstOrDefault(i => i.Id == id);
+
+                if (impianto is null)
+                    return Task.FromResult(ServiceResponse<ImpiantoDto>.NonTrovato("Impianto non trovato"));
+
+                if (impianto.Dismetti(dto.RowVersion) is { } blocco)
+                    return Task.FromResult(ServiceResponse<ImpiantoDto>.InConflitto(blocco));
+
+                impianto.RowVersion = _db.NuovaVersione();
+
+                return Task.FromResult(Dettaglio(impianto, "Impianto dismesso"));
             }
         }
 
@@ -146,12 +164,14 @@ namespace Electro.Mock.Services
             impianto.Proprietario = _db.Utenti.First(u => u.Id == impianto.ProprietarioId);
             impianto.Proprietario.Impianti.Add(impianto);
 
-            return new ServiceResponse<ImpiantoDto>
-            {
-                Data = _db.Impianti.AsQueryable().Where(i => i.Id == impianto.Id).Select(ImpiantoDto.Da).First(),
-                Message = messaggio
-            };
+            return Dettaglio(impianto, messaggio);
         }
+
+        private ServiceResponse<ImpiantoDto> Dettaglio(Impianto impianto, string messaggio) => new()
+        {
+            Data = _db.Impianti.AsQueryable().Where(i => i.Id == impianto.Id).Select(ImpiantoDto.Da).First(),
+            Message = messaggio
+        };
 
         private static ServiceResponse<ImpiantoDto> NonValido(Dictionary<string, string> errori) => new()
         {

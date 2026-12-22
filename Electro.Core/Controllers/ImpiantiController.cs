@@ -43,5 +43,12 @@ namespace Electro.Core.Controllers
         {
             return this.Rispondi(await impianti.UpdateImpianto(id, dto));
         }
+
+        [HttpPost("{id:int}/dismetti")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> Dismetti(int id, VersioneDto dto)
+        {
+            return this.Rispondi(await impianti.Dismetti(id, dto));
+        }
     }
 }
