@@ -1,4 +1,6 @@
-﻿namespace Electro.Domain.Shared
+﻿using System.Text.Json.Serialization;
+
+namespace Electro.Domain.Shared
 {
     public class ServiceResponse<T>
     {
@@ -6,5 +8,7 @@
         public T? Data { get; set; }
         public bool Success { get; set; } = true;
         public string Message { get; set; } = "";
+        [JsonIgnore]
+        public bool Conflitto { get; set; }
     }
 }

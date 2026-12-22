@@ -100,7 +100,8 @@ namespace Electro.Mock.Data
                 Cap = cap,
                 Provincia = provincia,
                 CodiceFiscale = codiceFiscale,
-                DataCreazione = Data(2025, 1, 10)
+                DataCreazione = Data(2025, 1, 10),
+                RowVersion = db.NuovaVersione()
             });
         }
 

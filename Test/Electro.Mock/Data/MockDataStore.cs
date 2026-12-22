@@ -1,4 +1,5 @@
 using Electro.Domain.Entities;
+using System.Buffers.Binary;
 
 namespace Electro.Mock.Data
 {
@@ -30,9 +31,18 @@ namespace Electro.Mock.Data
         // Solo per il mock: password in chiaro per Id utente (niente hash/salt).
         public Dictionary<int, string> Password { get; } = [];
 
+        private long _ultimaVersione;
+
         public MockDataStore()
         {
             MockSeed.Popola(this);
+        }
+
+        public byte[] NuovaVersione()
+        {
+            var versione = new byte[8];
+            BinaryPrimitives.WriteInt64BigEndian(versione, ++_ultimaVersione);
+            return versione;
         }
     }
 }

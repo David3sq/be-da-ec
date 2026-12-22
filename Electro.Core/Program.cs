@@ -27,10 +27,12 @@ if (useMock)
 {
     builder.Services.AddSingleton<MockDataStore>();
     builder.Services.AddScoped<IInfoUserServices, MockInfoUserServices>();
+    builder.Services.AddScoped<IProfiloService, MockProfiloService>();
 }
 else
 {
     builder.Services.AddScoped<IInfoUserServices, InfoUserServices>();
+    builder.Services.AddScoped<IProfiloService, ProfiloService>();
 }
 
 // CORS: serve solo al client Flutter Web. Su desktop e su emulatore Android
