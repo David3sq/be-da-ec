@@ -31,5 +31,8 @@ namespace Electro.Infrastructure.Security
 
         public static IQueryable<TipoImpianto> VisibiliA(this IQueryable<TipoImpianto> tipi, ClaimsPrincipal chiamante) =>
             chiamante.ECliente() ? tipi.Where(t => t.IsAttivo) : tipi;
+
+        public static IQueryable<TicketAnagrafica> VisibiliA(this IQueryable<TicketAnagrafica> tipologie, ClaimsPrincipal chiamante) =>
+            chiamante.ECliente() ? tipologie.Where(t => t.IsAttivo) : tipologie;
     }
 }
