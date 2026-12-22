@@ -1,7 +1,8 @@
 using Electro.Domain.Shared;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Electro.Core.Controllers
+namespace Electro.Infrastructure.Extensions
 {
     public static class RisposteExtensions
     {

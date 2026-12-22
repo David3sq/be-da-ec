@@ -1,3 +1,6 @@
+using Electro.Domain.Entities;
+using System.Linq.Expressions;
+
 namespace Electro.Domain.Dto
 {
     // Proiezione di lettura: espone solo i campi pubblici dell'utente,
@@ -13,5 +16,17 @@ namespace Electro.Domain.Dto
         public string? Cognome { get; set; }
         public string? Email { get; set; }
         public string? Telefono { get; set; }
+
+        public static Expression<Func<Utente, UtenteInfoDto>> Proiezione => u => new UtenteInfoDto
+        {
+            Id = u.Id,
+            Username = u.Username,
+            Role = u.Role,
+            IsEnabled = u.IsEnabled,
+            Nome = u.AnagraficaUtente == null ? null : u.AnagraficaUtente.Nome,
+            Cognome = u.AnagraficaUtente == null ? null : u.AnagraficaUtente.Cognome,
+            Email = u.AnagraficaUtente == null ? null : u.AnagraficaUtente.Email,
+            Telefono = u.AnagraficaUtente == null ? null : u.AnagraficaUtente.Telefono
+        };
     }
 }

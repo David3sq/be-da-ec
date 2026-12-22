@@ -28,10 +28,12 @@ if (useMock)
 {
     builder.Services.AddSingleton<MockDataStore>();
     builder.Services.AddScoped<IAuthService, MockAuthService>();
+    builder.Services.AddScoped<IUtentiService, MockUtentiService>();
 }
 else
 {
     builder.Services.AddScoped<IAuthService, AuthService>();
+    builder.Services.AddScoped<IUtentiService, UtentiService>();
 }
 
 // CORS: serve solo al client Flutter Web. E' solo a scopo di testing in sviluppo, non va usato in produzione.

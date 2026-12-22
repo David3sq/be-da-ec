@@ -1,6 +1,7 @@
 using Electro.Domain.Dto;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
+using Electro.Infrastructure.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
