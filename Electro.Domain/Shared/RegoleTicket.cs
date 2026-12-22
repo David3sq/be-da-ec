@@ -6,6 +6,8 @@ namespace Electro.Domain.Shared
 {
     public static class RegoleTicket
     {
+        private const decimal MinimoOnline = 0.50m;
+
         public const string Modificato = "Il ticket è stato modificato nel frattempo: ricaricalo e riprova.";
 
         public static string? Approva(this Ticket ticket, byte[]? versione)
@@ -123,6 +125,19 @@ namespace Electro.Domain.Shared
                 return Modificato;
 
             return ticket.Residuo() == 0 ? "Su questo ticket non resta nulla da incassare." : null;
+        }
+
+        public static string? BloccoPagamentoOnline(this Ticket ticket)
+        {
+            if (ticket.Stato != StatoTicket.Completo)
+                return "Il ticket non è ancora chiuso: si paga a lavoro finito.";
+
+            return ticket.Residuo() switch
+            {
+                0 => "Su questo ticket non resta nulla da pagare.",
+                < MinimoOnline => "Il residuo è troppo basso per il pagamento online: saldalo in ufficio.",
+                _ => null
+            };
         }
 
         public static void RegistraPagamento(this Ticket ticket, Pagamento pagamento)

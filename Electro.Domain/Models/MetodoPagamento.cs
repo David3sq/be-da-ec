@@ -7,6 +7,7 @@ namespace Electro.Domain.Models
         CartaDebito = 2,
         Bonifico = 3,
         PayPal = 4,
+        Online = 5,
         Altro = 99
     }
 }

@@ -13,6 +13,8 @@ namespace Electro.Domain.Shared
         [JsonIgnore]
         public bool Vietato { get; set; }
         [JsonIgnore]
+        public bool Indisponibile { get; set; }
+        [JsonIgnore]
         public Dictionary<string, string> Errori { get; set; } = [];
 
         public static ServiceResponse<T> Riuscito(T data, string message) =>
@@ -26,6 +28,9 @@ namespace Electro.Domain.Shared
 
         public static ServiceResponse<T> InConflitto(string message) =>
             new() { Success = false, Conflitto = true, Message = message };
+
+        public static ServiceResponse<T> NonAttivo(string message) =>
+            new() { Success = false, Indisponibile = true, Message = message };
 
         public static ServiceResponse<T> NonValido(Dictionary<string, string> errori) =>
             new() { Success = false, Errori = errori };

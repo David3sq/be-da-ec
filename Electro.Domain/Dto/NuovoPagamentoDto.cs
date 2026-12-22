@@ -23,6 +23,9 @@ namespace Electro.Domain.Dto
 
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
+            if (Metodo == MetodoPagamento.Online)
+                yield return new ValidationResult("Il metodo Online è riservato ai pagamenti fatti dall'app.", [nameof(Metodo)]);
+
             if (Importo is { } importo && decimal.Round(importo, 2) != importo)
                 yield return new ValidationResult("L'importo può avere al massimo 2 decimali.", [nameof(Importo)]);
 

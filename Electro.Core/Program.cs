@@ -30,6 +30,8 @@ if (useMock)
     builder.Services.AddSingleton<MockDataStore>();
     builder.Services.AddScoped<IProfiloService, MockProfiloService>();
     builder.Services.AddScoped<IFatturazioneService, MockFatturazioneService>();
+    builder.Services.AddScoped<IPagamentiOnlineService, MockPagamentiOnlineService>();
+    builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<IMaterialiService, MockMaterialiService>();
     builder.Services.AddScoped<ITicketService, MockTicketService>();
     builder.Services.AddScoped<IImpiantiService, MockImpiantiService>();
@@ -42,6 +44,8 @@ else
 {
     builder.Services.AddScoped<IProfiloService, ProfiloService>();
     builder.Services.AddScoped<IFatturazioneService, FatturazioneService>();
+    builder.Services.AddScoped<IPagamentiOnlineService, PagamentiOnlineService>();
+    builder.Services.AddHttpClient<IProviderPagamenti, StripePagamenti>();
     builder.Services.AddScoped<IMaterialiService, MaterialiService>();
     builder.Services.AddScoped<ITicketService, TicketService>();
     builder.Services.AddScoped<IImpiantiService, ImpiantiService>();
@@ -96,6 +100,9 @@ var app = builder.Build();
 if (useMock)
 {
     app.Logger.LogWarning("Modalita' MOCK attiva: i dati arrivano da Electro.Mock, il database non viene usato.");
+
+    app.MapGet(MockPagamentiOnlineService.Pagina + "/{ticketId:int}", (int ticketId, MockDataStore db) => MockPagamentiOnlineService.Paga(db, ticketId))
+        .ExcludeFromDescription();
 }
 
 // Configurazione della pipeline HTTP.

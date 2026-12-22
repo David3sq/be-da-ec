@@ -12,6 +12,7 @@ namespace Electro.Domain.Dto
         public DateOnly Data { get; set; }
         public DateTime DataRegistrazione { get; set; }
         public string? RegistratoDa { get; set; }
+        public string? Riferimento { get; set; }
 
         public static List<PagamentoDto> Da(Ticket ticket, bool conAutore) =>
             ticket.Pagamenti
@@ -24,7 +25,8 @@ namespace Electro.Domain.Dto
                     Metodo = p.Metodo,
                     Data = DateOnly.FromDateTime(p.Data),
                     DataRegistrazione = p.DataRegistrazione,
-                    RegistratoDa = conAutore ? p.RegistratoDa?.NomeVisibile() : null
+                    RegistratoDa = conAutore ? p.RegistratoDa?.NomeVisibile() : null,
+                    Riferimento = conAutore ? p.Riferimento : null
                 })
                 .ToList();
     }

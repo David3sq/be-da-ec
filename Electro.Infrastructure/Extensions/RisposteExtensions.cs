@@ -22,6 +22,9 @@ namespace Electro.Infrastructure.Extensions
             if (response.Conflitto)
                 return controller.Conflict(response);
 
+            if (response.Indisponibile)
+                return controller.StatusCode(StatusCodes.Status503ServiceUnavailable, response);
+
             if (!response.Success)
                 return controller.NotFound(response);
 

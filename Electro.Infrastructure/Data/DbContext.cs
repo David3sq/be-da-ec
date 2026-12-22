@@ -65,6 +65,9 @@ namespace Electro.Infrastructure.Data
             modelBuilder.Entity<Materiale>()
                         .HasIndex(m => m.Codice).IsUnique();
 
+            modelBuilder.Entity<Pagamento>()
+                        .HasIndex(p => p.Riferimento).IsUnique();
+
             // ---- Chiave composta per la tabella di join (obbligatoria) ----
             modelBuilder.Entity<TicketOperatore>()
                         .HasKey(to => new { to.TicketId, to.UtenteId });

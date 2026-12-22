@@ -357,12 +357,20 @@ namespace Electro.Infrastructure.Migrations
                     b.Property<int?>("RegistratoDaId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Riferimento")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
                     b.Property<int>("TicketId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("RegistratoDaId");
+
+                    b.HasIndex("Riferimento")
+                        .IsUnique()
+                        .HasFilter("[Riferimento] IS NOT NULL");
 
                     b.HasIndex("TicketId");
 
