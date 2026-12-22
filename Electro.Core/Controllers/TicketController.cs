@@ -39,6 +39,12 @@ namespace Electro.Core.Controllers
             return Ok(await ticket.GetDaApprovare());
         }
 
+        [HttpGet("{id:int}/costi")]
+        public async Task<ActionResult<ServiceResponse<CostiTicketDto>>> GetCosti(int id)
+        {
+            return this.Rispondi(await ticket.GetCosti(User, id));
+        }
+
         [HttpPost("{id:int}/approva")]
         [Authorize(Policy = "Admin")]
         public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Approva(int id, VersioneDto dto)

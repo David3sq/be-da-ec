@@ -40,6 +40,21 @@ namespace Electro.Core.Services
             };
         }
 
+        public async Task<ServiceResponse<CostiTicketDto>> GetCosti(ClaimsPrincipal chiamante, int id)
+        {
+            var ticket = await _context.Tickets.AsNoTracking()
+                .AsSingleQuery()
+                .VisibiliA(chiamante)
+                .Include(t => t.Operazioni)
+                .ThenInclude(o => o.MaterialiUtilizzati)
+                .ThenInclude(m => m.Materiale)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            return ticket is null
+                ? await NonDisponibile<CostiTicketDto>(id)
+                : ServiceResponse<CostiTicketDto>.Riuscito(CostiTicketDto.Da(ticket), "Costi calcolati");
+        }
+
         public async Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto)
         {
             var impianto = await _context.Impianti.AsNoTracking()
@@ -101,6 +116,11 @@ namespace Electro.Core.Services
 
             return await Riga(ticket, messaggio);
         }
+
+        private async Task<ServiceResponse<T>> NonDisponibile<T>(int id) =>
+            await _context.Tickets.AnyAsync(t => t.Id == id)
+                ? ServiceResponse<T>.NonPermesso("Non hai accesso a questo ticket")
+                : ServiceResponse<T>.NonTrovato("Ticket non trovato");
 
         private async Task<ServiceResponse<TicketElencoDto>> Riga(Ticket ticket, string messaggio) =>
             ServiceResponse<TicketElencoDto>.Riuscito(

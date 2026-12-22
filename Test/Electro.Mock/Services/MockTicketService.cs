@@ -39,6 +39,20 @@ namespace Electro.Mock.Services
             }
         }
 
+        public Task<ServiceResponse<CostiTicketDto>> GetCosti(ClaimsPrincipal chiamante, int id)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.AsQueryable()
+                    .VisibiliA(chiamante)
+                    .FirstOrDefault(t => t.Id == id);
+
+                return Task.FromResult(ticket is null
+                    ? NonDisponibile<CostiTicketDto>(id)
+                    : ServiceResponse<CostiTicketDto>.Riuscito(CostiTicketDto.Da(ticket), "Costi calcolati"));
+            }
+        }
+
         public Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto)
         {
             lock (_db.Sync)
@@ -102,6 +116,11 @@ namespace Electro.Mock.Services
                 return Task.FromResult(Riga(ticket, messaggio));
             }
         }
+
+        private ServiceResponse<T> NonDisponibile<T>(int id) =>
+            _db.Tickets.Any(t => t.Id == id)
+                ? ServiceResponse<T>.NonPermesso("Non hai accesso a questo ticket")
+                : ServiceResponse<T>.NonTrovato("Ticket non trovato");
 
         private ServiceResponse<TicketElencoDto> Riga(Ticket ticket, string messaggio) =>
             ServiceResponse<TicketElencoDto>.Riuscito(
