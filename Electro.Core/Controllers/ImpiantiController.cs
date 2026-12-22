@@ -27,53 +27,21 @@ namespace Electro.Core.Controllers
         [HttpGet("{id:int}")]
         public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> GetDettaglio(int id)
         {
-            var response = await impianti.GetDettaglio(User, id);
-
-            if (response.Vietato)
-                return StatusCode(StatusCodes.Status403Forbidden, response);
-
-            if (!response.Success)
-                return NotFound(response);
-
-            return Ok(response);
+            return this.Rispondi(await impianti.GetDettaglio(User, id));
         }
 
         [HttpPost]
         [Authorize(Policy = "Admin")]
         public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> CreateImpianto(NuovoImpiantoDto dto)
         {
-            var response = await impianti.CreateImpianto(dto);
-
-            if (response.Errori.Count > 0)
-                return NonValido(response.Errori);
-
-            return Ok(response);
+            return this.Rispondi(await impianti.CreateImpianto(dto));
         }
 
         [HttpPut("{id:int}")]
         [Authorize(Policy = "Admin")]
         public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> UpdateImpianto(int id, AggiornaImpiantoDto dto)
         {
-            var response = await impianti.UpdateImpianto(id, dto);
-
-            if (response.Errori.Count > 0)
-                return NonValido(response.Errori);
-
-            if (response.Conflitto)
-                return Conflict(response);
-
-            if (!response.Success)
-                return NotFound(response);
-
-            return Ok(response);
-        }
-
-        private ActionResult NonValido(Dictionary<string, string> errori)
-        {
-            foreach (var (campo, messaggio) in errori)
-                ModelState.AddModelError(campo, messaggio);
-
-            return ValidationProblem(ModelState);
+            return this.Rispondi(await impianti.UpdateImpianto(id, dto));
         }
     }
 }

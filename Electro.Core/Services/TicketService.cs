@@ -39,6 +39,28 @@ namespace Electro.Core.Services
             };
         }
 
+        public async Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto)
+        {
+            var impianto = await _context.Impianti.AsNoTracking()
+                .VisibiliA(chiamante)
+                .FirstOrDefaultAsync(i => i.Id == dto.ImpiantoId);
+            var tipologia = await _context.TicketAnagrafiche.AsNoTracking()
+                .FirstOrDefaultAsync(t => t.Id == dto.TipologiaId);
+
+            var errori = dto.Controlla(impianto, tipologia);
+
+            if (errori.Count > 0)
+                return ServiceResponse<TicketElencoDto>.NonValido(errori);
+
+            var ticket = new Ticket { UtenteCreatoreId = chiamante.IdUtente() };
+            dto.ApplicaA(ticket);
+            await SalvaConCodice(ticket);
+
+            return ServiceResponse<TicketElencoDto>.Riuscito(
+                await _context.Tickets.Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).FirstAsync(),
+                "Richiesta aperta");
+        }
+
         private async Task SalvaConCodice(Ticket ticket)
         {
             _context.Tickets.Add(ticket);

@@ -38,6 +38,43 @@ namespace Electro.Mock.Services
             }
         }
 
+        public Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto)
+        {
+            lock (_db.Sync)
+            {
+                var impianto = _db.Impianti.AsQueryable()
+                    .VisibiliA(chiamante)
+                    .FirstOrDefault(i => i.Id == dto.ImpiantoId);
+                var tipologia = _db.TicketAnagrafiche.FirstOrDefault(t => t.Id == dto.TipologiaId);
+
+                var errori = dto.Controlla(impianto, tipologia);
+
+                if (errori.Count > 0)
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.NonValido(errori));
+
+                var ticket = new Ticket { UtenteCreatoreId = chiamante.IdUtente() };
+                dto.ApplicaA(ticket);
+                SalvaConCodice(ticket);
+                Collega(ticket);
+
+                return Task.FromResult(ServiceResponse<TicketElencoDto>.Riuscito(
+                    _db.Tickets.AsQueryable().Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).First(),
+                    "Richiesta aperta"));
+            }
+        }
+
+        private void Collega(Ticket ticket)
+        {
+            ticket.Impianto = _db.Impianti.First(i => i.Id == ticket.ImpiantoId);
+            ticket.Impianto.Ticket.Add(ticket);
+
+            ticket.TicketAnagrafica = _db.TicketAnagrafiche.First(t => t.Id == ticket.TicketAnagraficaId);
+            ticket.TicketAnagrafica.Ticket.Add(ticket);
+
+            ticket.UtenteCreatore = _db.Utenti.First(u => u.Id == ticket.UtenteCreatoreId);
+            ticket.UtenteCreatore.TicketCreati.Add(ticket);
+        }
+
         private void SalvaConCodice(Ticket ticket)
         {
             var ultimo = _db.Tickets.AsQueryable().Progressivi().FirstOrDefault();

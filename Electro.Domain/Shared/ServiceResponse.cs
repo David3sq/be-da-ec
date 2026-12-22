@@ -14,5 +14,11 @@ namespace Electro.Domain.Shared
         public bool Vietato { get; set; }
         [JsonIgnore]
         public Dictionary<string, string> Errori { get; set; } = [];
+
+        public static ServiceResponse<T> Riuscito(T data, string message) =>
+            new() { Data = data, Message = message };
+
+        public static ServiceResponse<T> NonValido(Dictionary<string, string> errori) =>
+            new() { Success = false, Errori = errori };
     }
 }

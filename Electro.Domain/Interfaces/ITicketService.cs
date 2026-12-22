@@ -7,5 +7,6 @@ namespace Electro.Domain.Interfaces
     public interface ITicketService
     {
         Task<ServiceResponse<PaginaDto<TicketElencoDto>>> GetElenco(ClaimsPrincipal chiamante, FiltroTicketDto filtro);
+        Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto);
     }
 }
