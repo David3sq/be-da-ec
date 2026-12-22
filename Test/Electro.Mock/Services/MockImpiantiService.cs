@@ -31,5 +31,32 @@ namespace Electro.Mock.Services
                 });
             }
         }
+
+        public Task<ServiceResponse<ImpiantoDto>> GetDettaglio(ClaimsPrincipal chiamante, int id)
+        {
+            lock (_db.Sync)
+            {
+                var query = _db.Impianti.AsQueryable().Where(i => i.Id == id);
+                var impianto = query.VisibiliA(chiamante).Select(ImpiantoDto.Da).FirstOrDefault();
+
+                if (impianto is null)
+                {
+                    var esiste = query.Any();
+
+                    return Task.FromResult(new ServiceResponse<ImpiantoDto>
+                    {
+                        Success = false,
+                        Vietato = esiste,
+                        Message = esiste ? "Non hai accesso a questo impianto" : "Impianto non trovato"
+                    });
+                }
+
+                return Task.FromResult(new ServiceResponse<ImpiantoDto>
+                {
+                    Data = impianto,
+                    Message = "Impianto trovato"
+                });
+            }
+        }
     }
 }

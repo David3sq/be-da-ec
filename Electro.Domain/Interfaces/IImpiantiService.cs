@@ -7,5 +7,6 @@ namespace Electro.Domain.Interfaces
     public interface IImpiantiService
     {
         Task<ServiceResponse<List<ImpiantoElencoDto>>> GetElenco(ClaimsPrincipal chiamante, FiltroImpiantiDto filtro);
+        Task<ServiceResponse<ImpiantoDto>> GetDettaglio(ClaimsPrincipal chiamante, int id);
     }
 }

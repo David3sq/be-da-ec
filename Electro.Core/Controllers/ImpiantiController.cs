@@ -23,5 +23,19 @@ namespace Electro.Core.Controllers
         {
             return Ok(await impianti.GetElenco(User, filtro));
         }
+
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> GetDettaglio(int id)
+        {
+            var response = await impianti.GetDettaglio(User, id);
+
+            if (response.Vietato)
+                return StatusCode(StatusCodes.Status403Forbidden, response);
+
+            if (!response.Success)
+                return NotFound(response);
+
+            return Ok(response);
+        }
     }
 }

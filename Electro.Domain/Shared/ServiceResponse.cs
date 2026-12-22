@@ -10,5 +10,7 @@ namespace Electro.Domain.Shared
         public string Message { get; set; } = "";
         [JsonIgnore]
         public bool Conflitto { get; set; }
+        [JsonIgnore]
+        public bool Vietato { get; set; }
     }
 }
