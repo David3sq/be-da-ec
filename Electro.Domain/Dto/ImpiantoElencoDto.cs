@@ -26,7 +26,7 @@ namespace Electro.Domain.Dto
             TipoImpianto = i.TipoImpianto.Nome,
             ProprietarioId = i.ProprietarioId,
             Proprietario = i.Proprietario.AnagraficaUtente == null
-                ? i.Proprietario.Username
+                ? i.Proprietario.Email
                 : i.Proprietario.AnagraficaUtente.Nome + " " + i.Proprietario.AnagraficaUtente.Cognome,
             RichiesteAperte = i.Ticket.Count(t => t.Stato == StatoTicket.Pending || t.Stato == StatoTicket.InEvasione)
         };

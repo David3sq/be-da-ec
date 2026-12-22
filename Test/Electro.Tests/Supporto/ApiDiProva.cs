@@ -56,16 +56,16 @@ namespace Electro.Tests.Supporto
                 .Build();
 
             return JwtTokenGenerator.CreateToken(
-                new Utente { Id = id, Username = ruolo, Role = ruolo, IsEnabled = abilitato },
+                new Utente { Id = id, Email = $"{ruolo}@example.com", Role = ruolo, IsEnabled = abilitato },
                 configurazione);
         }
 
-        public async Task<HttpResponseMessage> Chiama(string metodo, string via, string? token)
+        public async Task<HttpResponseMessage> Chiama(string metodo, string via, string? token, object? corpo = null)
         {
             var richiesta = new HttpRequestMessage(new HttpMethod(metodo), via);
 
             if (metodo is "POST" or "PUT")
-                richiesta.Content = JsonContent.Create(new { });
+                richiesta.Content = JsonContent.Create(corpo ?? new { });
 
             if (token is not null)
                 richiesta.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);

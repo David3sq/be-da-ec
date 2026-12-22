@@ -6,8 +6,8 @@ namespace Electro.Domain.Entities
     public class Utente
     {
         public int Id { get; set; }
-        [MaxLength(50)]
-        public string Username { get; set; } = string.Empty;
+        [MaxLength(100)]
+        public string Email { get; set; } = string.Empty;
         public byte[] PasswordHash { get; set; } = [];
         public byte[] PasswordSalt { get; set; } = [];
         [MaxLength(20)]

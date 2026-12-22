@@ -30,9 +30,11 @@ namespace Electro.Mock.Services
 
             lock (_db.Sync)
             {
-                if (TrovaUtente(utente.Username) is not null)
+                utente.Email = utente.Email.EmailNormalizzata();
+
+                if (TrovaUtente(utente.Email) is not null)
                 {
-                    response.Message = "Utente già registrato";
+                    response.Message = RegoleUtente.GiaRegistrato;
                     response.Success = false;
                     return Task.FromResult(response);
                 }
@@ -51,13 +53,13 @@ namespace Electro.Mock.Services
             return Task.FromResult(response);
         }
 
-        public Task<ServiceResponse<string>> Login(string username, string password)
+        public Task<ServiceResponse<string>> Login(string email, string password)
         {
             var response = new ServiceResponse<string>();
 
             lock (_db.Sync)
             {
-                var utente = TrovaUtente(username);
+                var utente = TrovaUtente(email.EmailNormalizzata());
 
                 if (utente is null)
                 {
@@ -112,8 +114,8 @@ namespace Electro.Mock.Services
         }
 
         // Da chiamare dentro lock (_db.Sync).
-        private Utente? TrovaUtente(string username) =>
-            _db.Utenti.FirstOrDefault(u => string.Equals(u.Username, username, StringComparison.OrdinalIgnoreCase));
+        private Utente? TrovaUtente(string email) =>
+            _db.Utenti.FirstOrDefault(u => string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase));
 
         // Da chiamare dentro lock (_db.Sync).
         private bool PasswordCorretta(Utente utente, string password) =>

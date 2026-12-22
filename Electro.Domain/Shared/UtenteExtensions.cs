@@ -8,7 +8,7 @@ namespace Electro.Domain.Shared
         public static string NomeVisibile(this Utente utente) =>
             utente.AnagraficaUtente is { } anagrafica
                 ? $"{anagrafica.Nome} {anagrafica.Cognome}"
-                : utente.Username;
+                : utente.Email;
 
         public static bool ETecnicoAbilitato(this Utente utente) =>
             utente.Role == Ruolo.Tech && utente.IsEnabled;

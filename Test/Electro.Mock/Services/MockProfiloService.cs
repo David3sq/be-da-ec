@@ -53,6 +53,11 @@ namespace Electro.Mock.Services
                 if (utente is null)
                     return Task.FromResult(response);
 
+                var email = dto.Email.EmailNormalizzata();
+
+                if (_db.Utenti.Any(u => u.Id != utenteId && string.Equals(u.Email, email, StringComparison.OrdinalIgnoreCase)))
+                    return Task.FromResult(ServiceResponse<ProfiloDto>.NonValido(new() { [nameof(dto.Email)] = RegoleUtente.EmailInUso }));
+
                 if (utente.AnagraficaUtente is null)
                 {
                     utente.AnagraficaUtente = new AnagraficaUtente
@@ -74,7 +79,7 @@ namespace Electro.Mock.Services
                     utente.AnagraficaUtente.DataUltimaModifica = DateTime.UtcNow;
                 }
 
-                dto.ApplicaA(utente.AnagraficaUtente);
+                dto.ApplicaA(utente);
                 utente.AnagraficaUtente.RowVersion = _db.NuovaVersione();
 
                 response.Data = ProfiloDto.Da(utente);

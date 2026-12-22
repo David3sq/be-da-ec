@@ -3,6 +3,7 @@ using Electro.Domain.Models;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
+using Electro.Infrastructure.Extensions;
 using Electro.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,9 +22,11 @@ namespace Electro.AuthJWT.Services
 		public async Task<ServiceResponse<int>> Register (Utente utenti, string password)
 		{
 			var response = new ServiceResponse<int>();
-            if (await UserExists(utenti.Username))
+            utenti.Email = utenti.Email.EmailNormalizzata();
+
+            if (await UserExists(utenti.Email))
 			{
-				response.Message = "Utente già registrato";
+				response.Message = RegoleUtente.GiaRegistrato;
 				response.Success = false;
 				return response;
 			}
@@ -35,8 +38,18 @@ namespace Electro.AuthJWT.Services
             utenti.Role = Ruolo.User;
 
             _context.Utenti.Add(utenti);
-			await _context.SaveChangesAsync();
-            
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateException ex) when (ex.ViolaUnicita())
+            {
+                response.Message = RegoleUtente.GiaRegistrato;
+                response.Success = false;
+                return response;
+            }
+
             response.Data = utenti.Id;
             response.Success = true;
             response.Message = "Utente registrato con successo.";
@@ -44,11 +57,12 @@ namespace Electro.AuthJWT.Services
             return response;
 		}
 
-		public async Task<ServiceResponse<string>> Login(string username, string password)
+		public async Task<ServiceResponse<string>> Login(string email, string password)
 		{
 			var response = new ServiceResponse<string>();
+			email = email.EmailNormalizzata();
 			var utente = await _context.Utenti
-				.FirstOrDefaultAsync(u => u.Username.ToLower().Equals(username.ToLower()));
+				.FirstOrDefaultAsync(u => u.Email.ToLower().Equals(email));
 			if (utente is null)
 			{
 				response.Success = false;
@@ -67,9 +81,9 @@ namespace Electro.AuthJWT.Services
 			return response;
 		}
 
-		public async Task<bool> UserExists(string username)
+		public async Task<bool> UserExists(string email)
 		{
-			return await _context.Utenti.AnyAsync( c => c.Username.ToLower() == username.ToLower());
+			return await _context.Utenti.AnyAsync( c => c.Email.ToLower() == email.ToLower());
 		}
 
 		

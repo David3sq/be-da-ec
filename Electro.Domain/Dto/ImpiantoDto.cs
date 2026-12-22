@@ -31,7 +31,7 @@ namespace Electro.Domain.Dto
             TipoImpianto = i.TipoImpianto.Nome,
             ProprietarioId = i.ProprietarioId,
             Proprietario = i.Proprietario.AnagraficaUtente == null
-                ? i.Proprietario.Username
+                ? i.Proprietario.Email
                 : i.Proprietario.AnagraficaUtente.Nome + " " + i.Proprietario.AnagraficaUtente.Cognome,
             Storico = i.Ticket.AsQueryable()
                 .OrderByDescending(t => t.DataCreazione)

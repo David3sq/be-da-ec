@@ -1,5 +1,4 @@
 using Electro.Domain.Dto;
-using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
@@ -55,17 +54,18 @@ namespace Electro.Core.Services
             if (utente is null)
                 return response;
 
-            if (utente.AnagraficaUtente is null)
+            var email = dto.Email.EmailNormalizzata();
+
+            if (await _context.Utenti.AnyAsync(u => u.Id != utenteId && u.Email == email))
+                return ServiceResponse<ProfiloDto>.NonValido(new() { [nameof(dto.Email)] = RegoleUtente.EmailInUso });
+
+            if (utente.AnagraficaUtente is { } anagrafica)
             {
-                utente.AnagraficaUtente = new AnagraficaUtente();
-            }
-            else
-            {
-                _context.Entry(utente.AnagraficaUtente).Property(a => a.RowVersion).OriginalValue = dto.RowVersion ?? [];
-                utente.AnagraficaUtente.DataUltimaModifica = DateTime.UtcNow;
+                _context.Entry(anagrafica).Property(a => a.RowVersion).OriginalValue = dto.RowVersion ?? [];
+                anagrafica.DataUltimaModifica = DateTime.UtcNow;
             }
 
-            dto.ApplicaA(utente.AnagraficaUtente);
+            dto.ApplicaA(utente);
 
             try
             {

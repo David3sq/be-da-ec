@@ -10,7 +10,7 @@ namespace Electro.Domain.Interfaces
     public interface IAuthService
     {
         Task<ServiceResponse<int>> Register(Utente utente, string password);
-        Task<ServiceResponse<string>> Login(string username, string password);
+        Task<ServiceResponse<string>> Login(string email, string password);
         Task<ServiceResponse<string>> ChangePassword(int utenteId, string passwordAttuale, string nuovaPassword);
     }
 }

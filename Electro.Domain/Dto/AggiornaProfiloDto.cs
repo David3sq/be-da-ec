@@ -16,7 +16,7 @@ namespace Electro.Domain.Dto
 
         [Required(ErrorMessage = "L'email è obbligatoria.")]
         [MaxLength(100, ErrorMessage = "L'email può avere al massimo {1} caratteri.")]
-        [RegularExpression(@"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$", ErrorMessage = "L'email non è valida.")]
+        [RegularExpression(RegoleUtente.FormatoEmail, ErrorMessage = "L'email non è valida.")]
         public string Email { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Il telefono è obbligatorio.")]
@@ -45,11 +45,13 @@ namespace Electro.Domain.Dto
 
         public byte[]? RowVersion { get; set; }
 
-        public void ApplicaA(AnagraficaUtente anagrafica)
+        public void ApplicaA(Utente utente)
         {
+            var anagrafica = utente.AnagraficaUtente ??= new AnagraficaUtente();
+
+            utente.Email = Email.EmailNormalizzata();
             anagrafica.Nome = Nome.Trim();
             anagrafica.Cognome = Cognome.Trim();
-            anagrafica.Email = Email;
             anagrafica.Telefono = Telefono;
             anagrafica.Indirizzo = Indirizzo.Trim();
             anagrafica.Citta = Citta.ValoreONull();

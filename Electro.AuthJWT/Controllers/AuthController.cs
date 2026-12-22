@@ -24,10 +24,10 @@ namespace Electro.AuthJWT.Controllers
         [HttpPost("register")]
         [EndpointDescription("User Register")]
         [AllowAnonymous]
-        public async Task<ActionResult<ServiceResponse<int>>> Register(UtentiDto utenti)
+        public async Task<ActionResult<ServiceResponse<int>>> Register(RegistrazioneDto dto)
         {
             var response = await auth.Register(
-                new Utente { Username = utenti.Username }, utenti.Password
+                new Utente { Email = dto.Email }, dto.Password
             );
             if (!response.Success)
             {
@@ -40,9 +40,9 @@ namespace Electro.AuthJWT.Controllers
         [HttpPost("login")]
         [EndpointDescription("User Login")]
         [AllowAnonymous]
-        public async Task<ActionResult<ServiceResponse<string>>> Login(UtentiDto utenti)
+        public async Task<ActionResult<ServiceResponse<string>>> Login(LoginDto dto)
         {
-            var response = await auth.Login(utenti.Username, utenti.Password);
+            var response = await auth.Login(dto.Email, dto.Password);
             if (!response.Success)
             {
                 return BadRequest(response);

@@ -5,6 +5,10 @@ namespace Electro.Domain.Shared
 {
     public static class RegoleUtente
     {
+        public const string FormatoEmail = @"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$";
+
+        public const string GiaRegistrato = "Utente già registrato";
+        public const string EmailInUso = "Questa email è già usata da un altro account.";
         public const string Modificato = "L'utente è stato modificato nel frattempo: ricaricalo e riprova.";
         public const string SoloOwner = "Solo un Owner può gestire gli account";
         public const string InUso = "L'account è collegato ad altri dati e non si può cancellare. Per togliergli l'accesso, disabilitalo.";

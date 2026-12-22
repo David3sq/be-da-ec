@@ -14,8 +14,6 @@ namespace Electro.Domain.Entities
         public string Nome { get; set; } = string.Empty;
         [MaxLength(50)]
         public string Cognome { get; set; } = string.Empty;
-        [MaxLength(100)]
-        public string Email { get; set; } = string.Empty;
         [MaxLength(20)]
         public string Telefono { get; set; } = string.Empty;
         [MaxLength(100)]

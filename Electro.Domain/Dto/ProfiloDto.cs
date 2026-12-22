@@ -15,12 +15,11 @@ namespace Electro.Domain.Dto
         public static ProfiloDto Da(Utente utente) => new()
         {
             Id = utente.Id,
-            Username = utente.Username,
+            Email = utente.Email,
             Role = utente.Role,
             IsEnabled = utente.IsEnabled,
             Nome = utente.AnagraficaUtente?.Nome,
             Cognome = utente.AnagraficaUtente?.Cognome,
-            Email = utente.AnagraficaUtente?.Email,
             Telefono = utente.AnagraficaUtente?.Telefono,
             Indirizzo = utente.AnagraficaUtente?.Indirizzo,
             Citta = utente.AnagraficaUtente?.Citta,

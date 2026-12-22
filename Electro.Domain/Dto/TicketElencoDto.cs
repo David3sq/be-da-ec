@@ -31,7 +31,7 @@ namespace Electro.Domain.Dto
             Impianto = t.Impianto.Nome,
             ProprietarioId = t.Impianto.ProprietarioId,
             Proprietario = t.Impianto.Proprietario.AnagraficaUtente == null
-                ? t.Impianto.Proprietario.Username
+                ? t.Impianto.Proprietario.Email
                 : t.Impianto.Proprietario.AnagraficaUtente.Nome + " " + t.Impianto.Proprietario.AnagraficaUtente.Cognome,
             Stato = t.Stato,
             DataCreazione = t.DataCreazione,

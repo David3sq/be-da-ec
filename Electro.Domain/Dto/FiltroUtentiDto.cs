@@ -27,15 +27,14 @@ namespace Electro.Domain.Dto
             foreach (var parola in (Cerca ?? string.Empty).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
             {
                 utenti = utenti.Where(u =>
-                    u.Username.ToLower().Contains(parola)
+                    u.Email.ToLower().Contains(parola)
                     || (u.AnagraficaUtente != null
                         && (u.AnagraficaUtente.Nome.ToLower().Contains(parola)
-                            || u.AnagraficaUtente.Cognome.ToLower().Contains(parola)
-                            || u.AnagraficaUtente.Email.ToLower().Contains(parola))));
+                            || u.AnagraficaUtente.Cognome.ToLower().Contains(parola))));
             }
 
             return utenti
-                .OrderBy(u => u.Username)
+                .OrderBy(u => u.Email)
                 .ThenBy(u => u.Id);
         }
     }

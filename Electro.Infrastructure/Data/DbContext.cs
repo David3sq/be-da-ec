@@ -55,9 +55,9 @@ namespace Electro.Infrastructure.Data
 
             // ---- Indici univoci: il database rifiuta i duplicati ----
             // Funzionano solo su colonne con MaxLength (SQL Server non indicizza nvarchar(max)).
-            // Con la collation predefinita il confronto ignora maiuscole/minuscole: "Mario" e "mario" sono lo stesso username.
+            // Con la collation predefinita il confronto ignora maiuscole/minuscole: "Mario@example.com" e "mario@example.com" sono la stessa email.
             modelBuilder.Entity<Utente>()
-                        .HasIndex(u => u.Username).IsUnique();
+                        .HasIndex(u => u.Email).IsUnique();
 
             modelBuilder.Entity<Ticket>()
                         .HasIndex(t => t.Codice).IsUnique();

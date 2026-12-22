@@ -16,7 +16,7 @@ namespace Electro.Infrastructure.Security
             List<Claim> claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, utente.Id.ToString()),
-                new Claim(ClaimTypes.Name, utente.Username),
+                new Claim(ClaimTypes.Name, utente.Email),
                 new Claim(ClaimTypes.Role, utente.Role),
                 new Claim(ChiChiama.ClaimAbilitato, utente.IsEnabled.ToString())
             };

@@ -6,17 +6,17 @@ namespace Electro.Mock.Data
     // Dati finti, fissi e coerenti tra loro: gli Id non cambiano tra un avvio e l'altro,
     // quindi Electro.AuthJWT ed Electro.Core vedono gli stessi utenti con gli stessi Id.
     //
-    // Credenziali di login (stessa password per tutti): Password1!
+    // Credenziali di login (stessa password per tutti): PasswordComune, qui sotto
     //
-    //   Id  Username         Ruolo        Abilitato
-    //   1   owner            Owner        si
-    //   2   admin            Admin        si
-    //   3   tecnico1         Technician   si
-    //   4   tecnico2         Technician   si
-    //   5   mario.rossi      User         si
-    //   6   giulia.bianchi   User         si
-    //   7   luca.verdi       User         NO
-    //   8   anna.neri        User         NO
+    //   Id  Email                        Ruolo        Abilitato
+    //   1   owner@example.com            Owner        si
+    //   2   admin@example.com            Admin        si
+    //   3   tecnico1@example.com         Technician   si
+    //   4   tecnico2@example.com         Technician   si
+    //   5   mario.rossi@example.com      User         si
+    //   6   giulia.bianchi@example.com   User         si
+    //   7   luca.verdi@example.com       User         NO
+    //   8   anna.neri@example.com        User         NO
     public static class MockSeed
     {
         public const string PasswordComune = "string";
@@ -35,14 +35,14 @@ namespace Electro.Mock.Data
         // ------------------------------------------------------------------
         private static void AggiungiUtenti(MockDataStore db)
         {
-            AggiungiUtente(db, 1, "owner", Ruolo.Owner, true, "Marco", "Ferri", "+39 333 000 0001", "Via Roma 1", "Ariano Irpino", "83031", "AV");
-            AggiungiUtente(db, 2, "admin", Ruolo.Admin, true, "Laura", "Conti", "+39 333 000 0002", "Corso Vittorio Emanuele 20", "Avellino", "83100", "AV");
-            AggiungiUtente(db, 3, "tecnico1", Ruolo.Tech, true, "Paolo", "Greco", "+39 333 000 0003", "Via Cardito 8", "Ariano Irpino", "83031", "AV");
-            AggiungiUtente(db, 4, "tecnico2", Ruolo.Tech, true, "Simone", "Russo", "+39 333 000 0004", "Via Mazzini 15", "Benevento", "82100", "BN");
-            AggiungiUtente(db, 5, "mario.rossi", Ruolo.User, true, "Mario", "Rossi", "+39 333 000 0005", "Via Garibaldi 12", "Ariano Irpino", "83031", "AV", "RSSMRA80A01H501U");
-            AggiungiUtente(db, 6, "giulia.bianchi", Ruolo.User, true, "Giulia", "Bianchi", "+39 333 000 0006", "Via Nazionale 44", "Grottaminarda", "83035", "AV");
-            AggiungiUtente(db, 7, "luca.verdi", Ruolo.User, false, "Luca", "Verdi", "+39 333 000 0007", "Via dei Mille 3", "Napoli", "80121", "NA");
-            AggiungiUtente(db, 8, "anna.neri", Ruolo.User, false, "Anna", "Neri", "+39 333 000 0008", "Lungomare Trieste 30", "Salerno", "84121", "SA");
+            AggiungiUtente(db, 1, "owner@example.com", Ruolo.Owner, true, "Marco", "Ferri", "+39 333 000 0001", "Via Roma 1", "Ariano Irpino", "83031", "AV");
+            AggiungiUtente(db, 2, "admin@example.com", Ruolo.Admin, true, "Laura", "Conti", "+39 333 000 0002", "Corso Vittorio Emanuele 20", "Avellino", "83100", "AV");
+            AggiungiUtente(db, 3, "tecnico1@example.com", Ruolo.Tech, true, "Paolo", "Greco", "+39 333 000 0003", "Via Cardito 8", "Ariano Irpino", "83031", "AV");
+            AggiungiUtente(db, 4, "tecnico2@example.com", Ruolo.Tech, true, "Simone", "Russo", "+39 333 000 0004", "Via Mazzini 15", "Benevento", "82100", "BN");
+            AggiungiUtente(db, 5, "mario.rossi@example.com", Ruolo.User, true, "Mario", "Rossi", "+39 333 000 0005", "Via Garibaldi 12", "Ariano Irpino", "83031", "AV", "RSSMRA80A01H501U");
+            AggiungiUtente(db, 6, "giulia.bianchi@example.com", Ruolo.User, true, "Giulia", "Bianchi", "+39 333 000 0006", "Via Nazionale 44", "Grottaminarda", "83035", "AV");
+            AggiungiUtente(db, 7, "luca.verdi@example.com", Ruolo.User, false, "Luca", "Verdi", "+39 333 000 0007", "Via dei Mille 3", "Napoli", "80121", "NA");
+            AggiungiUtente(db, 8, "anna.neri@example.com", Ruolo.User, false, "Anna", "Neri", "+39 333 000 0008", "Lungomare Trieste 30", "Salerno", "84121", "SA");
 
             db.DatiPagamentoUtenti.Add(new DatiPagamentoUtente
             {
@@ -74,7 +74,7 @@ namespace Electro.Mock.Data
         }
 
         private static void AggiungiUtente(
-            MockDataStore db, int id, string username, string ruolo, bool abilitato,
+            MockDataStore db, int id, string email, string ruolo, bool abilitato,
             string nome, string cognome, string telefono,
             string indirizzo, string citta, string cap, string provincia,
             string? codiceFiscale = null)
@@ -82,7 +82,7 @@ namespace Electro.Mock.Data
             db.Utenti.Add(new Utente
             {
                 Id = id,
-                Username = username,
+                Email = email,
                 Role = ruolo,
                 IsEnabled = abilitato
             });
@@ -95,7 +95,6 @@ namespace Electro.Mock.Data
                 UtenteId = id,
                 Nome = nome,
                 Cognome = cognome,
-                Email = $"{username}@example.com",
                 Telefono = telefono,
                 Indirizzo = indirizzo,
                 Citta = citta,

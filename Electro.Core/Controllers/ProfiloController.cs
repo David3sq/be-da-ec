@@ -1,6 +1,7 @@
 using Electro.Domain.Dto;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
+using Electro.Infrastructure.Extensions;
 using Electro.Infrastructure.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -22,26 +23,13 @@ namespace Electro.Core.Controllers
         [HttpGet]
         public async Task<ActionResult<ServiceResponse<ProfiloDto>>> GetProfilo()
         {
-            var response = await profilo.GetProfilo(User.IdUtente());
-
-            if (!response.Success)
-                return NotFound(response);
-
-            return Ok(response);
+            return this.Rispondi(await profilo.GetProfilo(User.IdUtente()));
         }
 
         [HttpPut]
         public async Task<ActionResult<ServiceResponse<ProfiloDto>>> UpdateProfilo(AggiornaProfiloDto dto)
         {
-            var response = await profilo.UpdateProfilo(User.IdUtente(), dto);
-
-            if (response.Conflitto)
-                return Conflict(response);
-
-            if (!response.Success)
-                return NotFound(response);
-
-            return Ok(response);
+            return this.Rispondi(await profilo.UpdateProfilo(User.IdUtente(), dto));
         }
     }
 }
