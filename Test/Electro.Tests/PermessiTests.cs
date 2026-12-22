@@ -74,6 +74,7 @@ namespace Electro.Tests
             ["GET /api/ticket/da-approvare"] = Ufficio,
             ["GET /api/ticket/{id}"] = Tutti,
             ["GET /api/ticket/{id}/costi"] = Tutti,
+            ["GET /api/ticket/{id}/bonifico"] = UfficioECliente,
             ["POST /api/ticket/{id}/approva"] = Ufficio,
             ["POST /api/ticket/{id}/rifiuta"] = Ufficio,
             ["POST /api/ticket/{id}/annulla"] = UfficioECliente,

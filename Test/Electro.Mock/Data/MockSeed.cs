@@ -1,5 +1,6 @@
 using Electro.Domain.Entities;
 using Electro.Domain.Models;
+using Electro.Domain.Shared;
 
 namespace Electro.Mock.Data
 {
@@ -20,6 +21,8 @@ namespace Electro.Mock.Data
     public static class MockSeed
     {
         public const string PasswordComune = "string";
+
+        public static readonly CoordinateBancarie Coordinate = CoordinateBancarie.Da("ASI (conto di prova)", "IT30L0000000000000000000000");
 
         public static void Popola(MockDataStore db)
         {

@@ -16,10 +16,12 @@ namespace Electro.Core.Services
         private const int TentativiCodice = 50;
 
         private readonly ElectroContext _context;
+        private readonly CoordinateBancarie _coordinate;
 
-        public TicketService(ElectroContext context)
+        public TicketService(ElectroContext context, CoordinateBancarie coordinate)
         {
             _context = context;
+            _coordinate = coordinate;
         }
 
         public async Task<ServiceResponse<PaginaDto<TicketElencoDto>>> GetElenco(ClaimsPrincipal chiamante, FiltroTicketDto filtro)
@@ -86,6 +88,23 @@ namespace Electro.Core.Services
             return ticket.PrezziVisibili(chiamante.Vista())
                 ? ServiceResponse<CostiTicketDto>.Riuscito(CostiTicketDto.Da(ticket), "Costi calcolati")
                 : ServiceResponse<CostiTicketDto>.NonPermesso(RegoleTicket.PrezzoDaConfermare);
+        }
+
+        public async Task<ServiceResponse<BonificoDto>> GetBonifico(ClaimsPrincipal chiamante, int id)
+        {
+            var ticket = await _context.Tickets.AsNoTracking()
+                .VisibiliA(chiamante)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (ticket is null)
+                return await NonDisponibile<BonificoDto>(id);
+
+            if (ticket.BloccoSaldo() is { } blocco)
+                return ServiceResponse<BonificoDto>.InConflitto(blocco);
+
+            return _coordinate.Presenti
+                ? ServiceResponse<BonificoDto>.Riuscito(BonificoDto.Da(ticket, _coordinate), "Coordinate per il bonifico")
+                : ServiceResponse<BonificoDto>.NonAttivo("Il pagamento con bonifico non è attivo: contatta l'ufficio.");
         }
 
         public async Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto)

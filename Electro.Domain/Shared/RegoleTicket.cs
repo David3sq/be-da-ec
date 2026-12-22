@@ -150,7 +150,7 @@ namespace Electro.Domain.Shared
             return ticket.Residuo() == 0 ? "Su questo ticket non resta nulla da incassare." : null;
         }
 
-        public static string? BloccoPagamentoOnline(this Ticket ticket)
+        public static string? BloccoSaldo(this Ticket ticket)
         {
             if (ticket.Stato != StatoTicket.Completo)
                 return "Il ticket non è ancora chiuso: si paga a lavoro finito.";
@@ -158,13 +158,12 @@ namespace Electro.Domain.Shared
             if (ticket.DataConfermaImporto is null)
                 return "L'ufficio non ha ancora confermato l'importo: si paga dopo la conferma.";
 
-            return ticket.Residuo() switch
-            {
-                0 => "Su questo ticket non resta nulla da pagare.",
-                < MinimoOnline => "Il residuo è troppo basso per il pagamento online: saldalo in ufficio.",
-                _ => null
-            };
+            return ticket.Residuo() == 0 ? "Su questo ticket non resta nulla da pagare." : null;
         }
+
+        public static string? BloccoPagamentoOnline(this Ticket ticket) =>
+            ticket.BloccoSaldo()
+            ?? (ticket.Residuo() < MinimoOnline ? "Il residuo è troppo basso per il pagamento online: saldalo in ufficio." : null);
 
         public static void RegistraPagamento(this Ticket ticket, Pagamento pagamento)
         {

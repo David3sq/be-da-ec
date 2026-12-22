@@ -1,5 +1,6 @@
 using Electro.Core.Services;
 using Electro.Domain.Interfaces;
+using Electro.Domain.Shared;
 using Electro.Infrastructure.Extensions;
 using Electro.Mock.Data;
 using Electro.Mock.Services;
@@ -42,6 +43,7 @@ if (useMock)
 }
 else
 {
+    builder.Services.AddSingleton(CoordinateBancarie.Da(builder.Configuration["Bonifico:Intestatario"], builder.Configuration["Bonifico:Iban"]));
     builder.Services.AddScoped<IProfiloService, ProfiloService>();
     builder.Services.AddScoped<IFatturazioneService, FatturazioneService>();
     builder.Services.AddScoped<IPagamentiOnlineService, PagamentiOnlineService>();

@@ -77,6 +77,23 @@ namespace Electro.Mock.Services
             }
         }
 
+        public Task<ServiceResponse<BonificoDto>> GetBonifico(ClaimsPrincipal chiamante, int id)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.AsQueryable()
+                    .VisibiliA(chiamante)
+                    .FirstOrDefault(t => t.Id == id);
+
+                if (ticket is null)
+                    return Task.FromResult(NonDisponibile<BonificoDto>(id));
+
+                return Task.FromResult(ticket.BloccoSaldo() is { } blocco
+                    ? ServiceResponse<BonificoDto>.InConflitto(blocco)
+                    : ServiceResponse<BonificoDto>.Riuscito(BonificoDto.Da(ticket, MockSeed.Coordinate), "Coordinate per il bonifico"));
+            }
+        }
+
         public Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto)
         {
             lock (_db.Sync)

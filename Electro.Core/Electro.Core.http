@@ -31,6 +31,11 @@ Authorization: Bearer {{token}}
 
 ###
 
+GET {{Electro.Core_HostAddress}}/api/ticket/5/bonifico
+Authorization: Bearer {{token}}
+
+###
+
 GET {{Electro.Core_HostAddress}}/api/tipi-impianto
 Authorization: Bearer {{token}}
 
