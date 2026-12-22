@@ -37,5 +37,43 @@ namespace Electro.Core.Controllers
 
             return Ok(response);
         }
+
+        [HttpPost]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> CreateImpianto(NuovoImpiantoDto dto)
+        {
+            var response = await impianti.CreateImpianto(dto);
+
+            if (response.Errori.Count > 0)
+                return NonValido(response.Errori);
+
+            return Ok(response);
+        }
+
+        [HttpPut("{id:int}")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<ImpiantoDto>>> UpdateImpianto(int id, AggiornaImpiantoDto dto)
+        {
+            var response = await impianti.UpdateImpianto(id, dto);
+
+            if (response.Errori.Count > 0)
+                return NonValido(response.Errori);
+
+            if (response.Conflitto)
+                return Conflict(response);
+
+            if (!response.Success)
+                return NotFound(response);
+
+            return Ok(response);
+        }
+
+        private ActionResult NonValido(Dictionary<string, string> errori)
+        {
+            foreach (var (campo, messaggio) in errori)
+                ModelState.AddModelError(campo, messaggio);
+
+            return ValidationProblem(ModelState);
+        }
     }
 }

@@ -181,6 +181,11 @@ namespace Electro.Mock.Data
                     Stato = StatoImpianto.Dismesso, TipoImpiantoId = 1, ProprietarioId = 7
                 }
             ]);
+
+            foreach (var impianto in db.Impianti)
+            {
+                impianto.RowVersion = db.NuovaVersione();
+            }
         }
 
         // ------------------------------------------------------------------

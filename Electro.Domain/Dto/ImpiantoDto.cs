@@ -17,6 +17,7 @@ namespace Electro.Domain.Dto
         public int ProprietarioId { get; set; }
         public string Proprietario { get; set; } = string.Empty;
         public List<TicketElencoDto> Storico { get; set; } = [];
+        public byte[] RowVersion { get; set; } = [];
 
         public static Expression<Func<Impianto, ImpiantoDto>> Da => i => new ImpiantoDto
         {
@@ -36,7 +37,8 @@ namespace Electro.Domain.Dto
                 .OrderByDescending(t => t.DataCreazione)
                 .ThenByDescending(t => t.Id)
                 .Select(TicketElencoDto.Da)
-                .ToList()
+                .ToList(),
+            RowVersion = i.RowVersion
         };
     }
 }
