@@ -3,7 +3,6 @@ using Electro.Domain.Models;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
-using Electro.Infrastructure.Extensions;
 using Electro.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -98,51 +97,6 @@ namespace Electro.AuthJWT.Services
 			}
 		}
 
-        public async Task<ServiceResponse<string>> DeleteAccount(string username, string password)
-        {
-			var response = new ServiceResponse<string> 
-			{
-				Data = string.Empty,
-				Message = "Account not deleted", 
-				Success = false 
-			};
-
-            var userExistsResponse = await UserExists(username);
-
-			if (userExistsResponse)
-			{
-				var user = await _context.Utenti.FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
-                if (user != null && VerifyPasswordHash(password, user.PasswordHash, user.PasswordSalt))
-				{
-                    var legami = await _context.Utenti.Where(u => u.Id == user.Id).Select(LegamiUtente.Da).FirstOrDefaultAsync();
-
-                    if (legami?.BloccoEliminazione() is { } blocco)
-                        return ServiceResponse<string>.InConflitto(blocco);
-
-                    response.Data = string.Concat(user.Username, " ", user.Id);
-                    _context.Utenti.Remove(user);
-
-                    try
-                    {
-                        await _context.SaveChangesAsync();
-                    }
-                    catch (DbUpdateConcurrencyException)
-                    {
-                        return ServiceResponse<string>.InConflitto(RegoleUtente.Modificato);
-                    }
-                    catch (DbUpdateException ex) when (ex.ViolaRiferimento())
-                    {
-                        return ServiceResponse<string>.InConflitto(RegoleUtente.InUso);
-                    }
-
-					response.Success = true;
-					response.Message = $"Account {response.Data} deleted successfully.";
-				}
-			}
-
-			return response;
-        }
-
         // In questo caso l'utente lo prendiamo dal token (claim NameIdentifier)
         public async Task<ServiceResponse<string>> ChangePassword(int utenteId, string passwordAttuale, string nuovaPassword)
         {
@@ -178,52 +132,5 @@ namespace Electro.AuthJWT.Services
 
             return response;
         }
-
-        public async Task<ServiceResponse<bool>> EnableUser(string username)
-        {
-            var response = new ServiceResponse<bool>
-            {
-                Data = false,
-                Message = "User not found",
-                Success = false
-            };
-
-            var user = await _context.Utenti.FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
-
-            if (user != null)
-            {
-                user.IsEnabled = true;
-                await _context.SaveChangesAsync();
-                response.Data = true;
-                response.Message = "User enabled successfully.";
-                response.Success = true;
-            }
-
-            return response;
-        }
-
-        public async Task<ServiceResponse<bool>> DisableUser(string username)
-        {
-            var response = new ServiceResponse<bool>
-            {
-                Data = false,
-                Message = "User not found",
-                Success = false
-            };
-
-            var user = await _context.Utenti.FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
-
-            if (user != null)
-            {
-                user.IsEnabled = false;
-                await _context.SaveChangesAsync();
-                response.Data = true;
-                response.Message = "User disabled successfully.";
-                response.Success = true;
-            }
-
-            return response;
-        }
     }
 }
-

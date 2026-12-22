@@ -78,41 +78,6 @@ namespace Electro.Mock.Services
             return Task.FromResult(response);
         }
 
-        public Task<ServiceResponse<string>> DeleteAccount(string username, string password)
-        {
-            var response = new ServiceResponse<string>
-            {
-                Data = string.Empty,
-                Message = "Account not deleted",
-                Success = false
-            };
-
-            lock (_db.Sync)
-            {
-                var utente = TrovaUtente(username);
-
-                if (utente is not null && PasswordCorretta(utente, password))
-                {
-                    var legami = _db.Utenti.AsQueryable().Where(u => u.Id == utente.Id).Select(LegamiUtente.Da).First();
-
-                    if (legami.BloccoEliminazione() is { } blocco)
-                        return Task.FromResult(ServiceResponse<string>.InConflitto(blocco));
-
-                    response.Data = string.Concat(utente.Username, " ", utente.Id);
-
-                    _db.Utenti.Remove(utente);
-                    _db.AnagraficheUtenti.RemoveAll(a => a.UtenteId == utente.Id);
-                    _db.DatiPagamentoUtenti.RemoveAll(d => d.UtenteId == utente.Id);
-                    _db.Password.Remove(utente.Id);
-
-                    response.Success = true;
-                    response.Message = $"Account {response.Data} deleted successfully.";
-                }
-            }
-
-            return Task.FromResult(response);
-        }
-
         public Task<ServiceResponse<string>> ChangePassword(int utenteId, string passwordAttuale, string nuovaPassword)
         {
             var response = new ServiceResponse<string>
@@ -141,37 +106,6 @@ namespace Electro.Mock.Services
 
                 response.Message = "Password changed successfully.";
                 response.Success = true;
-            }
-
-            return Task.FromResult(response);
-        }
-
-        public Task<ServiceResponse<bool>> EnableUser(string username) =>
-            ImpostaAbilitazione(username, true, "User enabled successfully.");
-
-        public Task<ServiceResponse<bool>> DisableUser(string username) =>
-            ImpostaAbilitazione(username, false, "User disabled successfully.");
-
-        private Task<ServiceResponse<bool>> ImpostaAbilitazione(string username, bool abilitato, string messaggioOk)
-        {
-            var response = new ServiceResponse<bool>
-            {
-                Data = false,
-                Message = "User not found",
-                Success = false
-            };
-
-            lock (_db.Sync)
-            {
-                var utente = TrovaUtente(username);
-
-                if (utente is not null)
-                {
-                    utente.IsEnabled = abilitato;
-                    response.Data = true;
-                    response.Message = messaggioOk;
-                    response.Success = true;
-                }
             }
 
             return Task.FromResult(response);

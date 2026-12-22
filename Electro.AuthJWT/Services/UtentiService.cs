@@ -3,6 +3,7 @@ using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
+using Electro.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Electro.AuthJWT.Services
@@ -32,17 +33,55 @@ namespace Electro.AuthJWT.Services
                 totale == 0 ? "Nessun utente trovato" : "Utenti trovati");
         }
 
-        public async Task<ServiceResponse<UtenteInfoDto>> CambiaRuolo(int chiamanteId, int id, CambiaRuoloDto dto)
+        public async Task<ServiceResponse<UtenteInfoDto>> GetUtente(int id)
+        {
+            var utente = await _context.Utenti
+                .Where(u => u.Id == id)
+                .Select(UtenteInfoDto.Proiezione)
+                .FirstOrDefaultAsync();
+
+            return utente is null
+                ? ServiceResponse<UtenteInfoDto>.NonTrovato("Utente non trovato")
+                : ServiceResponse<UtenteInfoDto>.Riuscito(utente, "Utente trovato");
+        }
+
+        public Task<ServiceResponse<UtenteInfoDto>> CambiaRuolo(int chiamanteId, int id, CambiaRuoloDto dto) =>
+            Aggiorna(chiamanteId, id, utente => utente.CambiaRuolo(dto.Ruolo ?? string.Empty, chiamanteId), "Ruolo aggiornato");
+
+        public Task<ServiceResponse<UtenteInfoDto>> ImpostaAbilitazione(int chiamanteId, int id, bool abilitato) =>
+            Aggiorna(chiamanteId, id, utente => utente.ImpostaAbilitazione(abilitato, chiamanteId), abilitato ? "Utente abilitato" : "Utente disabilitato");
+
+        public async Task<ServiceResponse<int>> Elimina(int chiamanteId, int id)
         {
             if (!await EOwner(chiamanteId))
-                return ServiceResponse<UtenteInfoDto>.NonPermesso("Solo un Owner può cambiare i ruoli");
+                return ServiceResponse<int>.NonPermesso(RegoleUtente.SoloOwner);
 
             var utente = await _context.Utenti.FirstOrDefaultAsync(u => u.Id == id);
 
             if (utente is null)
-                return ServiceResponse<UtenteInfoDto>.NonTrovato("Utente non trovato");
+                return ServiceResponse<int>.NonTrovato("Utente non trovato");
 
-            return await Salva(utente, utente.CambiaRuolo(dto.Ruolo ?? string.Empty, chiamanteId), "Ruolo aggiornato");
+            var legami = await _context.Utenti.Where(u => u.Id == id).Select(LegamiUtente.Da).FirstOrDefaultAsync();
+
+            if (legami?.BloccoEliminazione(chiamanteId) is { } blocco)
+                return ServiceResponse<int>.InConflitto(blocco);
+
+            _context.Utenti.Remove(utente);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return ServiceResponse<int>.InConflitto(RegoleUtente.Modificato);
+            }
+            catch (DbUpdateException ex) when (ex.ViolaRiferimento())
+            {
+                return ServiceResponse<int>.InConflitto(RegoleUtente.InUso);
+            }
+
+            return ServiceResponse<int>.Riuscito(id, "Account cancellato");
         }
 
         private async Task<bool> EOwner(int chiamanteId)
@@ -52,9 +91,17 @@ namespace Electro.AuthJWT.Services
             return chiamante is not null && chiamante.EOwnerAbilitato();
         }
 
-        private async Task<ServiceResponse<UtenteInfoDto>> Salva(Utente utente, string? blocco, string messaggio)
+        private async Task<ServiceResponse<UtenteInfoDto>> Aggiorna(int chiamanteId, int id, Func<Utente, string?> regola, string messaggio)
         {
-            if (blocco is not null)
+            if (!await EOwner(chiamanteId))
+                return ServiceResponse<UtenteInfoDto>.NonPermesso(RegoleUtente.SoloOwner);
+
+            var utente = await _context.Utenti.FirstOrDefaultAsync(u => u.Id == id);
+
+            if (utente is null)
+                return ServiceResponse<UtenteInfoDto>.NonTrovato("Utente non trovato");
+
+            if (regola(utente) is { } blocco)
                 return ServiceResponse<UtenteInfoDto>.InConflitto(blocco);
 
             try

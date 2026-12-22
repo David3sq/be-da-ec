@@ -5,19 +5,24 @@ namespace Electro.Domain.Shared
 {
     public class LegamiUtente
     {
+        public int Id { get; set; }
         public int Impianti { get; set; }
         public int Ticket { get; set; }
         public int Interventi { get; set; }
 
         public static Expression<Func<Utente, LegamiUtente>> Da => u => new LegamiUtente
         {
+            Id = u.Id,
             Impianti = u.Impianti.Count,
             Ticket = u.TicketCreati.Count,
             Interventi = u.TicketAssegnati.Count
         };
 
-        public string? BloccoEliminazione()
+        public string? BloccoEliminazione(int chiamanteId)
         {
+            if (Id == chiamanteId)
+                return "Non puoi cancellare il tuo account.";
+
             var legami = new List<string>();
 
             if (Impianti > 0)

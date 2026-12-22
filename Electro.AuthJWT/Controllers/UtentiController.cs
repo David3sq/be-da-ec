@@ -27,6 +27,34 @@ namespace Electro.AuthJWT.Controllers
             return this.Rispondi(await utenti.GetElenco(filtro));
         }
 
+        [HttpGet("{id:int}")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<UtenteInfoDto>>> GetUtente(int id)
+        {
+            return this.Rispondi(await utenti.GetUtente(id));
+        }
+
+        [HttpDelete("{id:int}")]
+        [Authorize(Policy = "Owner")]
+        public async Task<ActionResult<ServiceResponse<int>>> Elimina(int id)
+        {
+            return this.Rispondi(await utenti.Elimina(User.IdUtente(), id));
+        }
+
+        [HttpPost("{id:int}/abilita")]
+        [Authorize(Policy = "Owner")]
+        public async Task<ActionResult<ServiceResponse<UtenteInfoDto>>> Abilita(int id)
+        {
+            return this.Rispondi(await utenti.ImpostaAbilitazione(User.IdUtente(), id, true));
+        }
+
+        [HttpPost("{id:int}/disabilita")]
+        [Authorize(Policy = "Owner")]
+        public async Task<ActionResult<ServiceResponse<UtenteInfoDto>>> Disabilita(int id)
+        {
+            return this.Rispondi(await utenti.ImpostaAbilitazione(User.IdUtente(), id, false));
+        }
+
         [HttpPut("{id:int}/ruolo")]
         [Authorize(Policy = "Owner")]
         public async Task<ActionResult<ServiceResponse<UtenteInfoDto>>> CambiaRuolo(int id, CambiaRuoloDto dto)

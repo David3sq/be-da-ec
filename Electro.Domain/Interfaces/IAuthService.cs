@@ -11,9 +11,6 @@ namespace Electro.Domain.Interfaces
     {
         Task<ServiceResponse<int>> Register(Utente utente, string password);
         Task<ServiceResponse<string>> Login(string username, string password);
-        Task<ServiceResponse<string>> DeleteAccount(string username, string password);
         Task<ServiceResponse<string>> ChangePassword(int utenteId, string passwordAttuale, string nuovaPassword);
-        Task<ServiceResponse<bool>> EnableUser(string username);
-        Task<ServiceResponse<bool>> DisableUser(string username);
     }
 }

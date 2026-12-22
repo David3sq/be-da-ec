@@ -1,6 +1,57 @@
 @auth_ecommerce_HostAddress = http://localhost:5002
+@token =
 
-GET {{auth_ecommerce_HostAddress}}/weatherforecast/
-Accept: application/json
+POST {{auth_ecommerce_HostAddress}}/api/auth/register
+Content-Type: application/json
+
+{ "username": "", "password": "" }
+
+###
+
+POST {{auth_ecommerce_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{ "username": "", "password": "" }
+
+###
+
+PUT {{auth_ecommerce_HostAddress}}/api/auth/password
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "passwordAttuale": "", "nuovaPassword": "" }
+
+###
+
+GET {{auth_ecommerce_HostAddress}}/api/utenti?ruolo=User&abilitato=false&pagina=1
+Authorization: Bearer {{token}}
+
+###
+
+GET {{auth_ecommerce_HostAddress}}/api/utenti/5
+Authorization: Bearer {{token}}
+
+###
+
+PUT {{auth_ecommerce_HostAddress}}/api/utenti/5/ruolo
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "ruolo": "Technician" }
+
+###
+
+POST {{auth_ecommerce_HostAddress}}/api/utenti/7/abilita
+Authorization: Bearer {{token}}
+
+###
+
+POST {{auth_ecommerce_HostAddress}}/api/utenti/7/disabilita
+Authorization: Bearer {{token}}
+
+###
+
+DELETE {{auth_ecommerce_HostAddress}}/api/utenti/8
+Authorization: Bearer {{token}}
 
 ###

@@ -28,7 +28,6 @@ var useMock = builder.Configuration.GetValue<bool>("Mock");
 if (useMock)
 {
     builder.Services.AddSingleton<MockDataStore>();
-    builder.Services.AddScoped<IInfoUserServices, MockInfoUserServices>();
     builder.Services.AddScoped<IProfiloService, MockProfiloService>();
     builder.Services.AddScoped<IMaterialiService, MockMaterialiService>();
     builder.Services.AddScoped<ITicketService, MockTicketService>();
@@ -40,7 +39,6 @@ if (useMock)
 }
 else
 {
-    builder.Services.AddScoped<IInfoUserServices, InfoUserServices>();
     builder.Services.AddScoped<IProfiloService, ProfiloService>();
     builder.Services.AddScoped<IMaterialiService, MaterialiService>();
     builder.Services.AddScoped<ITicketService, TicketService>();

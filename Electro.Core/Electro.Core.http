@@ -1,6 +1,42 @@
 @Electro.Core_HostAddress = http://localhost:5269
+@token =
 
-GET {{Electro.Core_HostAddress}}/weatherforecast/
-Accept: application/json
+GET {{Electro.Core_HostAddress}}/api/profilo
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/impianti
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/ticket?pagina=1
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/ticket/1
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/ticket/1/costi
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/tipi-impianto
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/tipologie-ticket
+Authorization: Bearer {{token}}
+
+###
+
+GET {{Electro.Core_HostAddress}}/api/materiali
+Authorization: Bearer {{token}}
 
 ###
