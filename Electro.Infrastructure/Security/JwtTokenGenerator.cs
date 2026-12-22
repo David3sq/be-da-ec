@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
-using System.Text;
 
 namespace Electro.Infrastructure.Security
 {
@@ -14,13 +13,6 @@ namespace Electro.Infrastructure.Security
     {
         public static string CreateToken(Utente utente, IConfiguration configuration)
         {
-            var tokenKey = configuration.GetSection("AppSettings:Token").Value;
-
-            if (string.IsNullOrEmpty(tokenKey))
-            {
-                throw new InvalidOperationException("Il valore del token non è configurato correttamente.");
-            }
-
             List<Claim> claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, utente.Id.ToString()),
@@ -29,9 +21,7 @@ namespace Electro.Infrastructure.Security
                 new Claim(ChiChiama.ClaimAbilitato, utente.IsEnabled.ToString())
             };
 
-            SymmetricSecurityKey key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenKey));
-
-            SigningCredentials creds = new SigningCredentials(key, SecurityAlgorithms.HmacSha512Signature);
+            SigningCredentials creds = new SigningCredentials(ChiaveJwt.Leggi(configuration), SecurityAlgorithms.HmacSha512Signature);
 
             SecurityTokenDescriptor tokenDescriptor = new SecurityTokenDescriptor
             {

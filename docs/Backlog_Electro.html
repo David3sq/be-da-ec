@@ -136,7 +136,7 @@ ul.criteri input:checked+span{color:var(--muted);text-decoration:line-through;te
 <noscript>Questa pagina ha bisogno di JavaScript attivo.</noscript>
 <div id="app"></div>
 <script type="application/json" id="stato-salvato">
-{"versione":1,"aggiornatoIl":null,"salvatoIl":null,"ticket":{}}
+{"versione":1,"aggiornatoIl":null,"salvatoIl":"2026-12-22T12:25:20.000Z","ticket":{"EL-01":{"col":"completo","spunte":{"0":true,"1":true,"2":true,"3":true},"note":""},"EL-02":{"col":"completo","spunte":{"0":true,"1":true,"2":true,"3":true},"note":""},"EL-29":{"col":"completo","spunte":{"0":true,"1":true,"2":true},"note":"Su ogni PC la chiave va generata una volta sola. Windows (PowerShell, dalla cartella del repo): $b = New-Object byte[] 64; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); dotnet user-secrets set \"AppSettings:Token\" ([Convert]::ToBase64String($b)) --project Electro.AuthJWT | Out-Null"}}}
 </script>
 <script id="codice">
 (function () {

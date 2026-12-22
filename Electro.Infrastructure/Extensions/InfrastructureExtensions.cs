@@ -6,7 +6,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
-using System.Text;
 
 namespace Electro.Infrastructure.Extensions
 {
@@ -26,10 +25,7 @@ namespace Electro.Infrastructure.Extensions
         public static IServiceCollection JwtConfiguration(
             this IServiceCollection services, IConfiguration configuration)
         {
-            var tokenKey = configuration.GetSection("AppSettings:Token").Value;
-
-            if (string.IsNullOrEmpty(tokenKey))
-                throw new InvalidOperationException("La chiave del token JWT non è configurata. Verifica il file appsettings.json.");
+            var chiaveJwt = ChiaveJwt.Leggi(configuration);
 
             services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
                     .AddJwtBearer(options =>
@@ -51,7 +47,7 @@ namespace Electro.Infrastructure.Extensions
                         options.TokenValidationParameters = new TokenValidationParameters
                         {
                             ValidateIssuerSigningKey = true,
-                            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(tokenKey)),
+                            IssuerSigningKey = chiaveJwt,
                             ValidateIssuer = false,
                             ValidateAudience = false
                         };
