@@ -115,22 +115,44 @@ namespace Electro.Mock.Services
         public Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto) =>
             Aggiorna(id, ticket => ticket.Rifiuta(dto.Motivo, dto.RowVersion), "Richiesta rifiutata");
 
+        public Task<ServiceResponse<TicketElencoDto>> Chiudi(ClaimsPrincipal chiamante, int id, VersioneDto dto)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.AsQueryable()
+                    .VisibiliA(chiamante)
+                    .FirstOrDefault(t => t.Id == id);
+
+                if (ticket is null)
+                    return Task.FromResult(NonDisponibile<TicketElencoDto>(id));
+
+                if (!chiamante.EStaff() && !ticket.EResponsabile(chiamante.IdUtente()))
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.NonPermesso("Solo il tecnico responsabile o l'ufficio possono chiudere il ticket"));
+
+                return Task.FromResult(Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso"));
+            }
+        }
+
         private Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)
         {
             lock (_db.Sync)
             {
                 var ticket = _db.Tickets.FirstOrDefault(t => t.Id == id);
 
-                if (ticket is null)
-                    return Task.FromResult(ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato"));
-
-                if (regola(ticket) is { } blocco)
-                    return Task.FromResult(ServiceResponse<TicketElencoDto>.InConflitto(blocco));
-
-                ticket.RowVersion = _db.NuovaVersione();
-
-                return Task.FromResult(Riga(ticket, messaggio));
+                return Task.FromResult(ticket is null
+                    ? ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato")
+                    : Salva(ticket, regola(ticket), messaggio));
             }
+        }
+
+        private ServiceResponse<TicketElencoDto> Salva(Ticket ticket, string? blocco, string messaggio)
+        {
+            if (blocco is not null)
+                return ServiceResponse<TicketElencoDto>.InConflitto(blocco);
+
+            ticket.RowVersion = _db.NuovaVersione();
+
+            return Riga(ticket, messaggio);
         }
 
         private ServiceResponse<T> NonDisponibile<T>(int id) =>

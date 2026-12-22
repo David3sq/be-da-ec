@@ -64,5 +64,12 @@ namespace Electro.Core.Controllers
         {
             return this.Rispondi(await ticket.Rifiuta(id, dto));
         }
+
+        [HttpPost("{id:int}/chiudi")]
+        [Authorize(Policy = "Technician")]
+        public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Chiudi(int id, VersioneDto dto)
+        {
+            return this.Rispondi(await ticket.Chiudi(User, id, dto));
+        }
     }
 }

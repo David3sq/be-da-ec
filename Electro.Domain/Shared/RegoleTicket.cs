@@ -1,3 +1,4 @@
+using Electro.Domain.Dto;
 using Electro.Domain.Entities;
 using Electro.Domain.Models;
 
@@ -62,6 +63,33 @@ namespace Electro.Domain.Shared
 
             foreach (var operatore in ticket.Operatori)
                 operatore.IsResponsabilePrincipale = operatore == responsabile;
+
+            return null;
+        }
+
+        public static bool EResponsabile(this Ticket ticket, int utenteId) =>
+            ticket.Operatori.Any(o => o.UtenteId == utenteId && o.IsResponsabilePrincipale);
+
+        public static string? Chiudi(this Ticket ticket, byte[]? versione)
+        {
+            if (ticket.Stato != StatoTicket.InEvasione)
+                return "Il ticket non è in lavorazione: non si può chiudere.";
+
+            if (!ticket.RowVersion.SequenceEqual(versione ?? []))
+                return Modificato;
+
+            if (ticket.Operazioni.Count == 0)
+                return "Registra almeno un'operazione prima di chiudere il ticket.";
+
+            if (ticket.Operazioni.Any(o => o.DataCompletamento is null))
+                return "Ci sono operazioni ancora da completare.";
+
+            var totale = CostiTicketDto.Da(ticket).TotaleIntervento;
+
+            ticket.Stato = StatoTicket.Completo;
+            ticket.DataChiusura = DateTime.UtcNow;
+            ticket.ImportoTotale = totale;
+            ticket.StatoPagamento = totale == 0 ? StatoPagamento.Pagato : StatoPagamento.NonPagato;
 
             return null;
         }

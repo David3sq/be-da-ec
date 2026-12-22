@@ -118,14 +118,38 @@ namespace Electro.Core.Services
         public Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto) =>
             Aggiorna(id, ticket => ticket.Rifiuta(dto.Motivo, dto.RowVersion), "Richiesta rifiutata");
 
+        public async Task<ServiceResponse<TicketElencoDto>> Chiudi(ClaimsPrincipal chiamante, int id, VersioneDto dto)
+        {
+            var ticket = await _context.Tickets
+                .AsSplitQuery()
+                .VisibiliA(chiamante)
+                .Include(t => t.Operatori)
+                .Include(t => t.Operazioni)
+                .ThenInclude(o => o.MaterialiUtilizzati)
+                .ThenInclude(m => m.Materiale)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            if (ticket is null)
+                return await NonDisponibile<TicketElencoDto>(id);
+
+            if (!chiamante.EStaff() && !ticket.EResponsabile(chiamante.IdUtente()))
+                return ServiceResponse<TicketElencoDto>.NonPermesso("Solo il tecnico responsabile o l'ufficio possono chiudere il ticket");
+
+            return await Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso");
+        }
+
         private async Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)
         {
             var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
 
-            if (ticket is null)
-                return ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato");
+            return ticket is null
+                ? ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato")
+                : await Salva(ticket, regola(ticket), messaggio);
+        }
 
-            if (regola(ticket) is { } blocco)
+        private async Task<ServiceResponse<TicketElencoDto>> Salva(Ticket ticket, string? blocco, string messaggio)
+        {
+            if (blocco is not null)
                 return ServiceResponse<TicketElencoDto>.InConflitto(blocco);
 
             try
