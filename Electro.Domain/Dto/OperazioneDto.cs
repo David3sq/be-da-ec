@@ -11,6 +11,7 @@ namespace Electro.Domain.Dto
         public DateTime? DataCompletamento { get; set; }
         public decimal? CostoManodopera { get; set; }
         public string? Note { get; set; }
+        public List<MaterialeUtilizzatoDto> Materiali { get; set; } = [];
         public byte[] RowVersion { get; set; } = [];
 
         public static OperazioneDto Da(Operazione operazione) => new()
@@ -22,6 +23,7 @@ namespace Electro.Domain.Dto
             DataCompletamento = operazione.DataCompletamento,
             CostoManodopera = operazione.CostoManodopera,
             Note = operazione.Note,
+            Materiali = MaterialeUtilizzatoDto.Da(operazione),
             RowVersion = operazione.RowVersion
         };
     }

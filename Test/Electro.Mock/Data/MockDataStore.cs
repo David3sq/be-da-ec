@@ -32,6 +32,7 @@ namespace Electro.Mock.Data
         public Dictionary<int, string> Password { get; } = [];
 
         private long _ultimaVersione;
+        private int _ultimoMaterialeUtilizzato;
 
         public MockDataStore()
         {
@@ -43,6 +44,13 @@ namespace Electro.Mock.Data
             var versione = new byte[8];
             BinaryPrimitives.WriteInt64BigEndian(versione, ++_ultimaVersione);
             return versione;
+        }
+
+        public int NuovoIdMaterialeUtilizzato()
+        {
+            var ultimoInElenco = MaterialiUtilizzati.Select(m => m.Id).DefaultIfEmpty().Max();
+            _ultimoMaterialeUtilizzato = Math.Max(_ultimoMaterialeUtilizzato, ultimoInElenco) + 1;
+            return _ultimoMaterialeUtilizzato;
         }
     }
 }

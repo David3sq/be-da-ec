@@ -36,5 +36,23 @@ namespace Electro.Core.Controllers
         {
             return this.Rispondi(await operazioni.CompletaOperazione(User, id, dto));
         }
+
+        [HttpGet("{id:int}/materiali")]
+        public async Task<ActionResult<ServiceResponse<List<MaterialeUtilizzatoDto>>>> GetMateriali(int id)
+        {
+            return this.Rispondi(await operazioni.GetMateriali(User, id));
+        }
+
+        [HttpPost("{id:int}/materiali")]
+        public async Task<ActionResult<ServiceResponse<OperazioneDto>>> AggiungiMateriale(int id, NuovoMaterialeUtilizzatoDto dto)
+        {
+            return this.Rispondi(await operazioni.AggiungiMateriale(User, id, dto));
+        }
+
+        [HttpDelete("{id:int}/materiali/{rigaId:int}")]
+        public async Task<ActionResult<ServiceResponse<OperazioneDto>>> RimuoviMateriale(int id, int rigaId)
+        {
+            return this.Rispondi(await operazioni.RimuoviMateriale(User, id, rigaId));
+        }
     }
 }
