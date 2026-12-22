@@ -4,6 +4,7 @@ using Electro.Infrastructure.Extensions;
 using Electro.Mock.Data;
 using Electro.Mock.Services;
 using Microsoft.OpenApi;
+using System.Text.Json.Serialization;
 
 // Nome della policy CORS usata solo in sviluppo.
 const string DevCorsPolicy = "ElectroDevCors";
@@ -16,7 +17,8 @@ var builder = WebApplication.CreateBuilder(args);
 // La connection string arriva da ConnectionStrings:DefaultConnection.
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Servizi applicativi di Electro.Core.
 // Flag "Mock" (appsettings): se true i servizi rispondono con i dati finti di Test/Electro.Mock.
@@ -29,12 +31,14 @@ if (useMock)
     builder.Services.AddScoped<IInfoUserServices, MockInfoUserServices>();
     builder.Services.AddScoped<IProfiloService, MockProfiloService>();
     builder.Services.AddScoped<IMaterialiService, MockMaterialiService>();
+    builder.Services.AddScoped<ITicketService, MockTicketService>();
 }
 else
 {
     builder.Services.AddScoped<IInfoUserServices, InfoUserServices>();
     builder.Services.AddScoped<IProfiloService, ProfiloService>();
     builder.Services.AddScoped<IMaterialiService, MaterialiService>();
+    builder.Services.AddScoped<ITicketService, TicketService>();
 }
 
 // CORS: serve solo al client Flutter Web. Su desktop e su emulatore Android

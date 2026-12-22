@@ -19,6 +19,11 @@ namespace Electro.Infrastructure.Data
         public DbSet<MaterialeUtilizzato> MaterialiUtilizzati { get; set; } = default!;
         public DbSet<TicketOperatore> TicketOperatori { get; set; } = default!;
 
+        protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+        {
+            configurationBuilder.Properties<DateTime>().HaveConversion<DateTimeUtcConverter>();
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
