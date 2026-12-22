@@ -35,7 +35,7 @@ namespace Electro.Core.Services
         public async Task<ServiceResponse<ImpiantoDto>> GetDettaglio(ClaimsPrincipal chiamante, int id)
         {
             var query = _context.Impianti.AsNoTracking().Where(i => i.Id == id);
-            var impianto = await query.VisibiliA(chiamante).Select(ImpiantoDto.Da).FirstOrDefaultAsync();
+            var impianto = await query.VisibiliA(chiamante).Select(ImpiantoDto.Da(conPagamento: !chiamante.ETecnico())).FirstOrDefaultAsync();
 
             if (impianto is null)
             {
@@ -142,7 +142,7 @@ namespace Electro.Core.Services
 
             return new ServiceResponse<ImpiantoDto>
             {
-                Data = await _context.Impianti.Where(i => i.Id == impianto.Id).Select(ImpiantoDto.Da).FirstAsync(),
+                Data = await _context.Impianti.Where(i => i.Id == impianto.Id).Select(ImpiantoDto.Da(conPagamento: true)).FirstAsync(),
                 Message = messaggio
             };
         }

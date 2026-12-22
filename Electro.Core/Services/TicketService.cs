@@ -32,7 +32,7 @@ namespace Electro.Core.Services
             {
                 Data = new PaginaDto<TicketElencoDto>
                 {
-                    Elementi = await query.Pagina(pagina).Select(TicketElencoDto.Da).ToListAsync(),
+                    Elementi = await query.Pagina(pagina).Select(TicketElencoDto.Da(conPagamento: !chiamante.ETecnico())).ToListAsync(),
                     Pagina = pagina,
                     Totale = totale
                 },
@@ -59,7 +59,7 @@ namespace Electro.Core.Services
             return ticket is null
                 ? await NonDisponibile<TicketDto>(id)
                 : ServiceResponse<TicketDto>.Riuscito(
-                    TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente()),
+                    TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente(), conPagamento: !chiamante.ETecnico()),
                     "Ticket trovato");
         }
 
@@ -104,7 +104,7 @@ namespace Electro.Core.Services
                 .Where(t => t.Stato == StatoTicket.Pending)
                 .OrderBy(t => t.DataCreazione)
                 .ThenBy(t => t.Id)
-                .Select(TicketElencoDto.Da)
+                .Select(TicketElencoDto.Da(conPagamento: true))
                 .ToListAsync();
 
             return ServiceResponse<List<TicketElencoDto>>.Riuscito(
@@ -146,7 +146,7 @@ namespace Electro.Core.Services
             if (!chiamante.EStaff() && !ticket.EResponsabile(chiamante.IdUtente()))
                 return ServiceResponse<TicketElencoDto>.NonPermesso("Solo il tecnico responsabile o l'ufficio possono chiudere il ticket");
 
-            return await Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso");
+            return await Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso", !chiamante.ETecnico());
         }
 
         private async Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)
@@ -158,7 +158,7 @@ namespace Electro.Core.Services
                 : await Salva(ticket, regola(ticket), messaggio);
         }
 
-        private async Task<ServiceResponse<TicketElencoDto>> Salva(Ticket ticket, string? blocco, string messaggio)
+        private async Task<ServiceResponse<TicketElencoDto>> Salva(Ticket ticket, string? blocco, string messaggio, bool conPagamento = true)
         {
             if (blocco is not null)
                 return ServiceResponse<TicketElencoDto>.InConflitto(blocco);
@@ -172,7 +172,7 @@ namespace Electro.Core.Services
                 return ServiceResponse<TicketElencoDto>.InConflitto(RegoleTicket.Modificato);
             }
 
-            return await Riga(ticket, messaggio);
+            return await Riga(ticket, messaggio, conPagamento);
         }
 
         private async Task<ServiceResponse<T>> NonDisponibile<T>(int id) =>
@@ -180,9 +180,9 @@ namespace Electro.Core.Services
                 ? ServiceResponse<T>.NonPermesso("Non hai accesso a questo ticket")
                 : ServiceResponse<T>.NonTrovato("Ticket non trovato");
 
-        private async Task<ServiceResponse<TicketElencoDto>> Riga(Ticket ticket, string messaggio) =>
+        private async Task<ServiceResponse<TicketElencoDto>> Riga(Ticket ticket, string messaggio, bool conPagamento = true) =>
             ServiceResponse<TicketElencoDto>.Riuscito(
-                await _context.Tickets.Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).FirstAsync(),
+                await _context.Tickets.Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da(conPagamento)).FirstAsync(),
                 messaggio);
 
         private async Task SalvaConCodice(Ticket ticket)

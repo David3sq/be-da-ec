@@ -30,7 +30,7 @@ namespace Electro.Mock.Services
                 {
                     Data = new PaginaDto<TicketElencoDto>
                     {
-                        Elementi = query.Pagina(pagina).Select(TicketElencoDto.Da).ToList(),
+                        Elementi = query.Pagina(pagina).Select(TicketElencoDto.Da(conPagamento: !chiamante.ETecnico())).ToList(),
                         Pagina = pagina,
                         Totale = totale
                     },
@@ -50,7 +50,7 @@ namespace Electro.Mock.Services
                 return Task.FromResult(ticket is null
                     ? NonDisponibile<TicketDto>(id)
                     : ServiceResponse<TicketDto>.Riuscito(
-                        TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente()),
+                        TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente(), conPagamento: !chiamante.ETecnico()),
                         "Ticket trovato"));
             }
         }
@@ -100,7 +100,7 @@ namespace Electro.Mock.Services
                     .Where(t => t.Stato == StatoTicket.Pending)
                     .OrderBy(t => t.DataCreazione)
                     .ThenBy(t => t.Id)
-                    .Select(TicketElencoDto.Da)
+                    .Select(TicketElencoDto.Da(conPagamento: true))
                     .ToList();
 
                 return Task.FromResult(ServiceResponse<List<TicketElencoDto>>.Riuscito(
@@ -143,7 +143,7 @@ namespace Electro.Mock.Services
                 if (!chiamante.EStaff() && !ticket.EResponsabile(chiamante.IdUtente()))
                     return Task.FromResult(ServiceResponse<TicketElencoDto>.NonPermesso("Solo il tecnico responsabile o l'ufficio possono chiudere il ticket"));
 
-                return Task.FromResult(Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso"));
+                return Task.FromResult(Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso", !chiamante.ETecnico()));
             }
         }
 
@@ -159,14 +159,14 @@ namespace Electro.Mock.Services
             }
         }
 
-        private ServiceResponse<TicketElencoDto> Salva(Ticket ticket, string? blocco, string messaggio)
+        private ServiceResponse<TicketElencoDto> Salva(Ticket ticket, string? blocco, string messaggio, bool conPagamento = true)
         {
             if (blocco is not null)
                 return ServiceResponse<TicketElencoDto>.InConflitto(blocco);
 
             ticket.RowVersion = _db.NuovaVersione();
 
-            return Riga(ticket, messaggio);
+            return Riga(ticket, messaggio, conPagamento);
         }
 
         private ServiceResponse<T> NonDisponibile<T>(int id) =>
@@ -174,9 +174,9 @@ namespace Electro.Mock.Services
                 ? ServiceResponse<T>.NonPermesso("Non hai accesso a questo ticket")
                 : ServiceResponse<T>.NonTrovato("Ticket non trovato");
 
-        private ServiceResponse<TicketElencoDto> Riga(Ticket ticket, string messaggio) =>
+        private ServiceResponse<TicketElencoDto> Riga(Ticket ticket, string messaggio, bool conPagamento = true) =>
             ServiceResponse<TicketElencoDto>.Riuscito(
-                _db.Tickets.AsQueryable().Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).First(),
+                _db.Tickets.AsQueryable().Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da(conPagamento)).First(),
                 messaggio);
 
         private void Collega(Ticket ticket)

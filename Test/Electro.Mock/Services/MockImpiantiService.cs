@@ -39,7 +39,7 @@ namespace Electro.Mock.Services
             lock (_db.Sync)
             {
                 var query = _db.Impianti.AsQueryable().Where(i => i.Id == id);
-                var impianto = query.VisibiliA(chiamante).Select(ImpiantoDto.Da).FirstOrDefault();
+                var impianto = query.VisibiliA(chiamante).Select(ImpiantoDto.Da(conPagamento: !chiamante.ETecnico())).FirstOrDefault();
 
                 if (impianto is null)
                 {
@@ -169,7 +169,7 @@ namespace Electro.Mock.Services
 
         private ServiceResponse<ImpiantoDto> Dettaglio(Impianto impianto, string messaggio) => new()
         {
-            Data = _db.Impianti.AsQueryable().Where(i => i.Id == impianto.Id).Select(ImpiantoDto.Da).First(),
+            Data = _db.Impianti.AsQueryable().Where(i => i.Id == impianto.Id).Select(ImpiantoDto.Da(conPagamento: true)).First(),
             Message = messaggio
         };
 

@@ -19,7 +19,7 @@ namespace Electro.Domain.Dto
         public List<TicketElencoDto> Storico { get; set; } = [];
         public byte[] RowVersion { get; set; } = [];
 
-        public static Expression<Func<Impianto, ImpiantoDto>> Da => i => new ImpiantoDto
+        public static Expression<Func<Impianto, ImpiantoDto>> Da(bool conPagamento) => i => new ImpiantoDto
         {
             Id = i.Id,
             Nome = i.Nome,
@@ -36,7 +36,7 @@ namespace Electro.Domain.Dto
             Storico = i.Ticket.AsQueryable()
                 .OrderByDescending(t => t.DataCreazione)
                 .ThenByDescending(t => t.Id)
-                .Select(TicketElencoDto.Da)
+                .Select(TicketElencoDto.Da(conPagamento))
                 .ToList(),
             RowVersion = i.RowVersion
         };

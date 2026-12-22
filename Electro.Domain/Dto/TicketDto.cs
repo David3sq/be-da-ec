@@ -23,6 +23,7 @@ namespace Electro.Domain.Dto
         public DateTime DataCreazione { get; set; }
         public DateTime? DataChiusura { get; set; }
         public decimal? ImportoTotale { get; set; }
+        public PagamentoTicketDto? Pagamento { get; set; }
         public string? Note { get; set; }
         public string? MotivoRifiuto { get; set; }
         public List<OperatoreDto> Operatori { get; set; } = [];
@@ -30,7 +31,7 @@ namespace Electro.Domain.Dto
         public CostiTicketDto Costi { get; set; } = new();
         public byte[] RowVersion { get; set; } = [];
 
-        public static TicketDto Da(Ticket ticket, bool conNoteOperazioni) => new()
+        public static TicketDto Da(Ticket ticket, bool conNoteOperazioni, bool conPagamento) => new()
         {
             Id = ticket.Id,
             Codice = ticket.Codice,
@@ -49,6 +50,7 @@ namespace Electro.Domain.Dto
             DataCreazione = ticket.DataCreazione,
             DataChiusura = ticket.DataChiusura,
             ImportoTotale = ticket.ImportoTotale,
+            Pagamento = conPagamento ? PagamentoTicketDto.Da(ticket) : null,
             Note = ticket.Note,
             MotivoRifiuto = ticket.MotivoRifiuto,
             Operatori = OperatoreDto.Da(ticket),

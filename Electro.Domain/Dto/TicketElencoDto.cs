@@ -17,11 +17,12 @@ namespace Electro.Domain.Dto
         public DateTime DataCreazione { get; set; }
         public DateTime? DataChiusura { get; set; }
         public decimal? ImportoTotale { get; set; }
+        public PagamentoTicketDto? Pagamento { get; set; }
         public string? Note { get; set; }
         public string? MotivoRifiuto { get; set; }
         public byte[] RowVersion { get; set; } = [];
 
-        public static Expression<Func<Ticket, TicketElencoDto>> Da => t => new TicketElencoDto
+        public static Expression<Func<Ticket, TicketElencoDto>> Da(bool conPagamento) => t => new TicketElencoDto
         {
             Id = t.Id,
             Codice = t.Codice,
@@ -36,6 +37,14 @@ namespace Electro.Domain.Dto
             DataCreazione = t.DataCreazione,
             DataChiusura = t.DataChiusura,
             ImportoTotale = t.ImportoTotale,
+            Pagamento = conPagamento && t.ImportoTotale != null
+                ? new PagamentoTicketDto
+                {
+                    Totale = t.ImportoTotale.Value,
+                    Pagato = t.ImportoPagato ?? 0,
+                    Stato = t.StatoPagamento
+                }
+                : null,
             Note = t.Note,
             MotivoRifiuto = t.MotivoRifiuto,
             RowVersion = t.RowVersion
