@@ -3,6 +3,7 @@ using Electro.Domain.Models;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
+using Electro.Infrastructure.Extensions;
 using Electro.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 
@@ -113,9 +114,27 @@ namespace Electro.AuthJWT.Services
 				var user = await _context.Utenti.FirstOrDefaultAsync(u => u.Username.ToLower() == username.ToLower());
                 if (user != null && VerifyPasswordHash(password, user.PasswordHash, user.PasswordSalt))
 				{
+                    var legami = await _context.Utenti.Where(u => u.Id == user.Id).Select(LegamiUtente.Da).FirstOrDefaultAsync();
+
+                    if (legami?.BloccoEliminazione() is { } blocco)
+                        return ServiceResponse<string>.InConflitto(blocco);
+
                     response.Data = string.Concat(user.Username, " ", user.Id);
                     _context.Utenti.Remove(user);
-					await _context.SaveChangesAsync();
+
+                    try
+                    {
+                        await _context.SaveChangesAsync();
+                    }
+                    catch (DbUpdateConcurrencyException)
+                    {
+                        return ServiceResponse<string>.InConflitto(RegoleUtente.Modificato);
+                    }
+                    catch (DbUpdateException ex) when (ex.ViolaRiferimento())
+                    {
+                        return ServiceResponse<string>.InConflitto(RegoleUtente.InUso);
+                    }
+
 					response.Success = true;
 					response.Message = $"Account {response.Data} deleted successfully.";
 				}

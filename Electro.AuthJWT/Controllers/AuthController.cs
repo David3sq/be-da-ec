@@ -57,6 +57,10 @@ namespace Electro.AuthJWT.Controllers
         public async Task<ActionResult<ServiceResponse<bool>>> DeleteAccount(UtentiDto utenti)
         {
             var response = await auth.DeleteAccount(utenti.Username, utenti.Password);
+            if (response.Conflitto)
+            {
+                return Conflict(response);
+            }
             if (!response.Success)
             {
                 return BadRequest(response);

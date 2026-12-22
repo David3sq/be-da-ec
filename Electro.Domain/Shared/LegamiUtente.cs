@@ -1,0 +1,37 @@
+using Electro.Domain.Entities;
+using System.Linq.Expressions;
+
+namespace Electro.Domain.Shared
+{
+    public class LegamiUtente
+    {
+        public int Impianti { get; set; }
+        public int Ticket { get; set; }
+        public int Interventi { get; set; }
+
+        public static Expression<Func<Utente, LegamiUtente>> Da => u => new LegamiUtente
+        {
+            Impianti = u.Impianti.Count,
+            Ticket = u.TicketCreati.Count,
+            Interventi = u.TicketAssegnati.Count
+        };
+
+        public string? BloccoEliminazione()
+        {
+            var legami = new List<string>();
+
+            if (Impianti > 0)
+                legami.Add(Impianti == 1 ? "1 impianto" : $"{Impianti} impianti");
+
+            if (Ticket > 0)
+                legami.Add($"{Ticket} ticket");
+
+            if (Interventi > 0)
+                legami.Add(Interventi == 1 ? "1 intervento assegnato" : $"{Interventi} interventi assegnati");
+
+            return legami.Count == 0
+                ? null
+                : $"L'account non si può cancellare perché ha {string.Join(", ", legami)}. Per togliergli l'accesso, disabilitalo.";
+        }
+    }
+}

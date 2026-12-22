@@ -6,6 +6,7 @@ namespace Electro.Domain.Shared
     public static class RegoleUtente
     {
         public const string Modificato = "L'utente è stato modificato nel frattempo: ricaricalo e riprova.";
+        public const string InUso = "L'account è collegato ad altri dati e non si può cancellare. Per togliergli l'accesso, disabilitalo.";
 
         public static bool EOwnerAbilitato(this Utente utente) =>
             utente.Role == Ruolo.Owner && utente.IsEnabled;

@@ -93,6 +93,11 @@ namespace Electro.Mock.Services
 
                 if (utente is not null && PasswordCorretta(utente, password))
                 {
+                    var legami = _db.Utenti.AsQueryable().Where(u => u.Id == utente.Id).Select(LegamiUtente.Da).First();
+
+                    if (legami.BloccoEliminazione() is { } blocco)
+                        return Task.FromResult(ServiceResponse<string>.InConflitto(blocco));
+
                     response.Data = string.Concat(utente.Username, " ", utente.Id);
 
                     _db.Utenti.Remove(utente);
