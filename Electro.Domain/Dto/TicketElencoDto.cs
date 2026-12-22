@@ -11,10 +11,15 @@ namespace Electro.Domain.Dto
         public string Tipologia { get; set; } = string.Empty;
         public int ImpiantoId { get; set; }
         public string Impianto { get; set; } = string.Empty;
+        public int ProprietarioId { get; set; }
+        public string Proprietario { get; set; } = string.Empty;
         public StatoTicket Stato { get; set; }
         public DateTime DataCreazione { get; set; }
         public DateTime? DataChiusura { get; set; }
         public decimal? ImportoTotale { get; set; }
+        public string? Note { get; set; }
+        public string? MotivoRifiuto { get; set; }
+        public byte[] RowVersion { get; set; } = [];
 
         public static Expression<Func<Ticket, TicketElencoDto>> Da => t => new TicketElencoDto
         {
@@ -23,10 +28,17 @@ namespace Electro.Domain.Dto
             Tipologia = t.TicketAnagrafica.Nome,
             ImpiantoId = t.ImpiantoId,
             Impianto = t.Impianto.Nome,
+            ProprietarioId = t.Impianto.ProprietarioId,
+            Proprietario = t.Impianto.Proprietario.AnagraficaUtente == null
+                ? t.Impianto.Proprietario.Username
+                : t.Impianto.Proprietario.AnagraficaUtente.Nome + " " + t.Impianto.Proprietario.AnagraficaUtente.Cognome,
             Stato = t.Stato,
             DataCreazione = t.DataCreazione,
             DataChiusura = t.DataChiusura,
-            ImportoTotale = t.ImportoTotale
+            ImportoTotale = t.ImportoTotale,
+            Note = t.Note,
+            MotivoRifiuto = t.MotivoRifiuto,
+            RowVersion = t.RowVersion
         };
     }
 }

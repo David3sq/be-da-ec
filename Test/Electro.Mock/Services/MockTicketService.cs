@@ -1,6 +1,7 @@
 using Electro.Domain.Dto;
 using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
+using Electro.Domain.Models;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Security;
 using Electro.Mock.Data;
@@ -57,11 +58,55 @@ namespace Electro.Mock.Services
                 SalvaConCodice(ticket);
                 Collega(ticket);
 
-                return Task.FromResult(ServiceResponse<TicketElencoDto>.Riuscito(
-                    _db.Tickets.AsQueryable().Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).First(),
-                    "Richiesta aperta"));
+                return Task.FromResult(Riga(ticket, "Richiesta aperta"));
             }
         }
+
+        public Task<ServiceResponse<List<TicketElencoDto>>> GetDaApprovare()
+        {
+            lock (_db.Sync)
+            {
+                var richieste = _db.Tickets.AsQueryable()
+                    .Where(t => t.Stato == StatoTicket.Pending)
+                    .OrderBy(t => t.DataCreazione)
+                    .ThenBy(t => t.Id)
+                    .Select(TicketElencoDto.Da)
+                    .ToList();
+
+                return Task.FromResult(ServiceResponse<List<TicketElencoDto>>.Riuscito(
+                    richieste,
+                    richieste.Count == 0 ? "Nessuna richiesta da approvare" : "Richieste da approvare trovate"));
+            }
+        }
+
+        public Task<ServiceResponse<TicketElencoDto>> Approva(int id, VersioneDto dto) =>
+            Aggiorna(id, ticket => ticket.Approva(dto.RowVersion), "Richiesta approvata");
+
+        public Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto) =>
+            Aggiorna(id, ticket => ticket.Rifiuta(dto.Motivo, dto.RowVersion), "Richiesta rifiutata");
+
+        private Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.FirstOrDefault(t => t.Id == id);
+
+                if (ticket is null)
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato"));
+
+                if (regola(ticket) is { } blocco)
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.InConflitto(blocco));
+
+                ticket.RowVersion = _db.NuovaVersione();
+
+                return Task.FromResult(Riga(ticket, messaggio));
+            }
+        }
+
+        private ServiceResponse<TicketElencoDto> Riga(Ticket ticket, string messaggio) =>
+            ServiceResponse<TicketElencoDto>.Riuscito(
+                _db.Tickets.AsQueryable().Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).First(),
+                messaggio);
 
         private void Collega(Ticket ticket)
         {
@@ -81,6 +126,7 @@ namespace Electro.Mock.Services
 
             ticket.Id = _db.Tickets.Count == 0 ? 1 : _db.Tickets.Max(t => t.Id) + 1;
             ticket.Codice = CodiceTicket.Successivo(ticket.DataCreazione, ultimo);
+            ticket.RowVersion = _db.NuovaVersione();
             _db.Tickets.Add(ticket);
         }
     }

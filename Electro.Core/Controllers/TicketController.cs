@@ -31,5 +31,26 @@ namespace Electro.Core.Controllers
         {
             return this.Rispondi(await ticket.Apri(User, dto));
         }
+
+        [HttpGet("da-approvare")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<List<TicketElencoDto>>>> GetDaApprovare()
+        {
+            return Ok(await ticket.GetDaApprovare());
+        }
+
+        [HttpPost("{id:int}/approva")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Approva(int id, VersioneDto dto)
+        {
+            return this.Rispondi(await ticket.Approva(id, dto));
+        }
+
+        [HttpPost("{id:int}/rifiuta")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Rifiuta(int id, RifiutaTicketDto dto)
+        {
+            return this.Rispondi(await ticket.Rifiuta(id, dto));
+        }
     }
 }

@@ -8,5 +8,8 @@ namespace Electro.Domain.Interfaces
     {
         Task<ServiceResponse<PaginaDto<TicketElencoDto>>> GetElenco(ClaimsPrincipal chiamante, FiltroTicketDto filtro);
         Task<ServiceResponse<TicketElencoDto>> Apri(ClaimsPrincipal chiamante, NuovoTicketDto dto);
+        Task<ServiceResponse<List<TicketElencoDto>>> GetDaApprovare();
+        Task<ServiceResponse<TicketElencoDto>> Approva(int id, VersioneDto dto);
+        Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto);
     }
 }

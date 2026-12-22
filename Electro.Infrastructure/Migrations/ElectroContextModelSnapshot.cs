@@ -17,7 +17,7 @@ namespace Electro.Infrastructure.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.25")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -368,6 +368,10 @@ namespace Electro.Infrastructure.Migrations
 
                     b.Property<int?>("MetodoPagamento")
                         .HasColumnType("int");
+
+                    b.Property<string>("MotivoRifiuto")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
 
                     b.Property<string>("Note")
                         .HasMaxLength(200)

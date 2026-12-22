@@ -18,6 +18,12 @@ namespace Electro.Domain.Shared
         public static ServiceResponse<T> Riuscito(T data, string message) =>
             new() { Data = data, Message = message };
 
+        public static ServiceResponse<T> NonTrovato(string message) =>
+            new() { Success = false, Message = message };
+
+        public static ServiceResponse<T> InConflitto(string message) =>
+            new() { Success = false, Conflitto = true, Message = message };
+
         public static ServiceResponse<T> NonValido(Dictionary<string, string> errori) =>
             new() { Success = false, Errori = errori };
     }

@@ -1,6 +1,7 @@
 using Electro.Domain.Dto;
 using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
+using Electro.Domain.Models;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
 using Electro.Infrastructure.Extensions;
@@ -56,10 +57,55 @@ namespace Electro.Core.Services
             dto.ApplicaA(ticket);
             await SalvaConCodice(ticket);
 
-            return ServiceResponse<TicketElencoDto>.Riuscito(
-                await _context.Tickets.Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).FirstAsync(),
-                "Richiesta aperta");
+            return await Riga(ticket, "Richiesta aperta");
         }
+
+        public async Task<ServiceResponse<List<TicketElencoDto>>> GetDaApprovare()
+        {
+            var richieste = await _context.Tickets.AsNoTracking()
+                .Where(t => t.Stato == StatoTicket.Pending)
+                .OrderBy(t => t.DataCreazione)
+                .ThenBy(t => t.Id)
+                .Select(TicketElencoDto.Da)
+                .ToListAsync();
+
+            return ServiceResponse<List<TicketElencoDto>>.Riuscito(
+                richieste,
+                richieste.Count == 0 ? "Nessuna richiesta da approvare" : "Richieste da approvare trovate");
+        }
+
+        public Task<ServiceResponse<TicketElencoDto>> Approva(int id, VersioneDto dto) =>
+            Aggiorna(id, ticket => ticket.Approva(dto.RowVersion), "Richiesta approvata");
+
+        public Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto) =>
+            Aggiorna(id, ticket => ticket.Rifiuta(dto.Motivo, dto.RowVersion), "Richiesta rifiutata");
+
+        private async Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)
+        {
+            var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+            if (ticket is null)
+                return ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato");
+
+            if (regola(ticket) is { } blocco)
+                return ServiceResponse<TicketElencoDto>.InConflitto(blocco);
+
+            try
+            {
+                await _context.SaveChangesAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                return ServiceResponse<TicketElencoDto>.InConflitto(RegoleTicket.Modificato);
+            }
+
+            return await Riga(ticket, messaggio);
+        }
+
+        private async Task<ServiceResponse<TicketElencoDto>> Riga(Ticket ticket, string messaggio) =>
+            ServiceResponse<TicketElencoDto>.Riuscito(
+                await _context.Tickets.Where(t => t.Id == ticket.Id).Select(TicketElencoDto.Da).FirstAsync(),
+                messaggio);
 
         private async Task SalvaConCodice(Ticket ticket)
         {

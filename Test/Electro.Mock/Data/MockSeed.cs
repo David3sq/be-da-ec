@@ -238,6 +238,11 @@ namespace Electro.Mock.Data
                 }
             ]);
 
+            foreach (var ticket in db.Tickets)
+            {
+                ticket.RowVersion = db.NuovaVersione();
+            }
+
             db.TicketOperatori.AddRange(
             [
                 new TicketOperatore { TicketId = 1, UtenteId = 3, IsResponsabilePrincipale = true, DataAssegnazione = Data(2025, 5, 21) },

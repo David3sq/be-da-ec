@@ -12,6 +12,8 @@ namespace Electro.Domain.Entities
         public DateTime? DataChiusura { get; set; }
         [MaxLength(200)]
         public string? Note { get; set; }
+        [MaxLength(200)]
+        public string? MotivoRifiuto { get; set; }
 
         public StatoTicket Stato { get; set; } = StatoTicket.Pending;
 
