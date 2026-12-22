@@ -28,5 +28,8 @@ namespace Electro.Infrastructure.Security
                 ? impianti.Where(i => i.Ticket.Any(t => t.Operatori.Any(o => o.UtenteId == utenteId)))
                 : impianti.Where(i => i.ProprietarioId == utenteId);
         }
+
+        public static IQueryable<TipoImpianto> VisibiliA(this IQueryable<TipoImpianto> tipi, ClaimsPrincipal chiamante) =>
+            chiamante.ECliente() ? tipi.Where(t => t.IsAttivo) : tipi;
     }
 }

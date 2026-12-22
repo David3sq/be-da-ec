@@ -33,6 +33,7 @@ if (useMock)
     builder.Services.AddScoped<IMaterialiService, MockMaterialiService>();
     builder.Services.AddScoped<ITicketService, MockTicketService>();
     builder.Services.AddScoped<IImpiantiService, MockImpiantiService>();
+    builder.Services.AddScoped<ITipiImpiantoService, MockTipiImpiantoService>();
 }
 else
 {
@@ -41,6 +42,7 @@ else
     builder.Services.AddScoped<IMaterialiService, MaterialiService>();
     builder.Services.AddScoped<ITicketService, TicketService>();
     builder.Services.AddScoped<IImpiantiService, ImpiantiService>();
+    builder.Services.AddScoped<ITipiImpiantoService, TipiImpiantoService>();
 }
 
 // CORS: serve solo al client Flutter Web. Su desktop e su emulatore Android
