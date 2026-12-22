@@ -117,10 +117,6 @@ namespace Electro.Infrastructure.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
 
-                    b.Property<string>("Iban")
-                        .HasMaxLength(34)
-                        .HasColumnType("nvarchar(34)");
-
                     b.Property<string>("IndirizzoFatturazione")
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");

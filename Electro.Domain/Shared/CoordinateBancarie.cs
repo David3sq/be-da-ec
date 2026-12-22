@@ -14,10 +14,12 @@ namespace Electro.Domain.Shared
             if (string.IsNullOrWhiteSpace(intestatario) || string.IsNullOrWhiteSpace(iban))
                 throw new InvalidOperationException("Per il bonifico servono sia Bonifico:Intestatario sia Bonifico:Iban: ne manca uno.");
 
-            if (!new IbanValidoAttribute().IsValid(iban))
+            var normalizzato = RegoleIban.Normalizza(iban);
+
+            if (!RegoleIban.Valido(normalizzato))
                 throw new InvalidOperationException("Bonifico:Iban non è un IBAN valido: controlla di averlo scritto giusto.");
 
-            return new CoordinateBancarie(intestatario.Trim(), IbanValidoAttribute.Normalizza(iban));
+            return new CoordinateBancarie(intestatario.Trim(), normalizzato);
         }
     }
 }

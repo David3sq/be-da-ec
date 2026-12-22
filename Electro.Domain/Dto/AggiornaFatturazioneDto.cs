@@ -34,9 +34,6 @@ namespace Electro.Domain.Dto
         [RegularExpression("^[A-Za-z0-9]{7}$", ErrorMessage = "Il codice SDI deve avere 7 caratteri, lettere o cifre.")]
         public string? CodiceSdi { get; set; }
 
-        [IbanValido(ErrorMessage = "L'IBAN non è valido.")]
-        public string? Iban { get; set; }
-
         public byte[]? RowVersion { get; set; }
 
         public void ApplicaA(DatiPagamentoUtente dati)
@@ -50,7 +47,6 @@ namespace Electro.Domain.Dto
             dati.PartitaIvaFatturazione = PartitaIva.ValoreONull();
             dati.Pec = Pec.ValoreONull();
             dati.CodiceSdi = CodiceSdi.ValoreONull()?.ToUpperInvariant();
-            dati.Iban = Iban.ValoreONull() is { } iban ? IbanValidoAttribute.Normalizza(iban) : null;
         }
     }
 }

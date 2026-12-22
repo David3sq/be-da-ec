@@ -28,8 +28,6 @@ namespace Electro.Domain.Entities
         public string? Pec { get; set; }
         [MaxLength(20)]
         public string? CodiceSdi { get; set; }
-        [MaxLength(34)]
-        public string? Iban { get; set; }
 
         [Timestamp]
         public byte[] RowVersion { get; set; } = [];

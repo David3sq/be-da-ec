@@ -50,7 +50,18 @@ namespace Electro.Tests
         }
 
         [Theory]
+        [InlineData("DE89 3704 0044 0532 0130 00")]
+        [InlineData("GB82 WEST 1234 5698 7654 32")]
+        [InlineData("FR14 2004 1010 0505 0001 3M02 606")]
+        public void VannoBeneAncheGliIbanEsteri(string iban) =>
+            Assert.Equal(iban.Replace(" ", ""), CoordinateBancarie.Da("ASI", iban).Iban);
+
+        [Theory]
         [InlineData("ASI", "IT60X0542811101000000123457")]
+        [InlineData("ASI", "IT60X054281110100000012345")]
+        [InlineData("ASI", "IT60X05428111010000001234567")]
+        [InlineData("ASI", "IT60X0542811101000000123456;")]
+        [InlineData("ASI", "DE89370400440532013001")]
         [InlineData("ASI", "IT60")]
         [InlineData("ASI", null)]
         [InlineData(null, IbanDiEsempio)]

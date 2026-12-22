@@ -1,22 +1,16 @@
-using System.ComponentModel.DataAnnotations;
 using System.Text.RegularExpressions;
 
 namespace Electro.Domain.Shared
 {
-    public class IbanValidoAttribute : ValidationAttribute
+    public static class RegoleIban
     {
         private const int LunghezzaItaliana = 27;
 
         public static string Normalizza(string iban) =>
             string.Concat(iban.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
 
-        public override bool IsValid(object? value)
+        public static bool Valido(string iban)
         {
-            if (value is not string testo || string.IsNullOrWhiteSpace(testo))
-                return true;
-
-            var iban = Normalizza(testo);
-
             if (!Regex.IsMatch(iban, "^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$"))
                 return false;
 

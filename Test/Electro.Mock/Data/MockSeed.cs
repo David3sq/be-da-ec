@@ -56,7 +56,6 @@ namespace Electro.Mock.Data
                 CapFatturazione = "83031",
                 ProvinciaFatturazione = "AV",
                 CodiceFiscaleFatturazione = "RSSMRA80A01H501U",
-                Iban = "IT60X0542811101000000123456",
                 RowVersion = db.NuovaVersione()
             });
 

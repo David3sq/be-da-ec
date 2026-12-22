@@ -13,7 +13,6 @@ namespace Electro.Domain.Dto
         public string? PartitaIva { get; set; }
         public string? Pec { get; set; }
         public string? CodiceSdi { get; set; }
-        public string? Iban { get; set; }
         public byte[]? RowVersion { get; set; }
 
         public static FatturazioneDto Da(DatiPagamentoUtente? dati) => new()
@@ -27,7 +26,6 @@ namespace Electro.Domain.Dto
             PartitaIva = dati?.PartitaIvaFatturazione,
             Pec = dati?.Pec,
             CodiceSdi = dati?.CodiceSdi,
-            Iban = dati?.Iban,
             RowVersion = dati?.RowVersion
         };
     }
