@@ -9,6 +9,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\Electro.AuthJWT\Electro.AuthJWT.csproj" />
     <ProjectReference Include="..\..\Electro.Core\Electro.Core.csproj" />
   </ItemGroup>
