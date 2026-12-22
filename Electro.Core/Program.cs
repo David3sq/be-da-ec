@@ -29,6 +29,7 @@ if (useMock)
 {
     builder.Services.AddSingleton<MockDataStore>();
     builder.Services.AddScoped<IProfiloService, MockProfiloService>();
+    builder.Services.AddScoped<IFatturazioneService, MockFatturazioneService>();
     builder.Services.AddScoped<IMaterialiService, MockMaterialiService>();
     builder.Services.AddScoped<ITicketService, MockTicketService>();
     builder.Services.AddScoped<IImpiantiService, MockImpiantiService>();
@@ -40,6 +41,7 @@ if (useMock)
 else
 {
     builder.Services.AddScoped<IProfiloService, ProfiloService>();
+    builder.Services.AddScoped<IFatturazioneService, FatturazioneService>();
     builder.Services.AddScoped<IMaterialiService, MaterialiService>();
     builder.Services.AddScoped<ITicketService, TicketService>();
     builder.Services.AddScoped<IImpiantiService, ImpiantiService>();

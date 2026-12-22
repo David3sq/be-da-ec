@@ -53,7 +53,8 @@ namespace Electro.Mock.Data
                 CapFatturazione = "83031",
                 ProvinciaFatturazione = "AV",
                 CodiceFiscaleFatturazione = "RSSMRA80A01H501U",
-                Iban = "IT60X0542811101000000123456"
+                Iban = "IT60X0542811101000000123456",
+                RowVersion = db.NuovaVersione()
             });
 
             db.DatiPagamentoUtenti.Add(new DatiPagamentoUtente
@@ -67,7 +68,8 @@ namespace Electro.Mock.Data
                 ProvinciaFatturazione = "AV",
                 PartitaIvaFatturazione = "01234567890",
                 Pec = "bianchi.arredamenti@pec.example.com",
-                CodiceSdi = "0000000"
+                CodiceSdi = "0000000",
+                RowVersion = db.NuovaVersione()
             });
         }
 

@@ -1,4 +1,5 @@
 using Electro.Domain.Entities;
+using Electro.Domain.Shared;
 using System.ComponentModel.DataAnnotations;
 
 namespace Electro.Domain.Dto
@@ -51,14 +52,11 @@ namespace Electro.Domain.Dto
             anagrafica.Email = Email;
             anagrafica.Telefono = Telefono;
             anagrafica.Indirizzo = Indirizzo.Trim();
-            anagrafica.Citta = ValoreONull(Citta);
-            anagrafica.Cap = ValoreONull(Cap);
-            anagrafica.Provincia = ValoreONull(Provincia)?.ToUpperInvariant();
-            anagrafica.CodiceFiscale = ValoreONull(CodiceFiscale)?.ToUpperInvariant();
-            anagrafica.PartitaIva = ValoreONull(PartitaIva);
+            anagrafica.Citta = Citta.ValoreONull();
+            anagrafica.Cap = Cap.ValoreONull();
+            anagrafica.Provincia = Provincia.ValoreONull()?.ToUpperInvariant();
+            anagrafica.CodiceFiscale = CodiceFiscale.ValoreONull()?.ToUpperInvariant();
+            anagrafica.PartitaIva = PartitaIva.ValoreONull();
         }
-
-        private static string? ValoreONull(string? valore) =>
-            string.IsNullOrWhiteSpace(valore) ? null : valore.Trim();
     }
 }
