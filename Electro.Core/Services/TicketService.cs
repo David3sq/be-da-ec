@@ -118,6 +118,17 @@ namespace Electro.Core.Services
         public Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto) =>
             Aggiorna(id, ticket => ticket.Rifiuta(dto.Motivo, dto.RowVersion), "Richiesta rifiutata");
 
+        public async Task<ServiceResponse<TicketElencoDto>> Annulla(ClaimsPrincipal chiamante, int id, VersioneDto dto)
+        {
+            var ticket = await _context.Tickets
+                .VisibiliA(chiamante)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            return ticket is null
+                ? await NonDisponibile<TicketElencoDto>(id)
+                : await Salva(ticket, ticket.Annulla(chiamante.EStaff(), dto.RowVersion), "Richiesta annullata");
+        }
+
         public async Task<ServiceResponse<TicketElencoDto>> Chiudi(ClaimsPrincipal chiamante, int id, VersioneDto dto)
         {
             var ticket = await _context.Tickets

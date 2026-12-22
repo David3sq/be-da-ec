@@ -13,6 +13,7 @@ namespace Electro.Domain.Interfaces
         Task<ServiceResponse<List<TicketElencoDto>>> GetDaApprovare();
         Task<ServiceResponse<TicketElencoDto>> Approva(int id, VersioneDto dto);
         Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto);
+        Task<ServiceResponse<TicketElencoDto>> Annulla(ClaimsPrincipal chiamante, int id, VersioneDto dto);
         Task<ServiceResponse<TicketElencoDto>> Chiudi(ClaimsPrincipal chiamante, int id, VersioneDto dto);
     }
 }

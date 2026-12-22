@@ -65,6 +65,13 @@ namespace Electro.Core.Controllers
             return this.Rispondi(await ticket.Rifiuta(id, dto));
         }
 
+        [HttpPost("{id:int}/annulla")]
+        [Authorize(Roles = $"{Ruolo.User},{Ruolo.Admin},{Ruolo.Owner}")]
+        public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Annulla(int id, VersioneDto dto)
+        {
+            return this.Rispondi(await ticket.Annulla(User, id, dto));
+        }
+
         [HttpPost("{id:int}/chiudi")]
         [Authorize(Policy = "Technician")]
         public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Chiudi(int id, VersioneDto dto)

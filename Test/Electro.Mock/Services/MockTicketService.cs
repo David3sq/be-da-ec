@@ -115,6 +115,20 @@ namespace Electro.Mock.Services
         public Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto) =>
             Aggiorna(id, ticket => ticket.Rifiuta(dto.Motivo, dto.RowVersion), "Richiesta rifiutata");
 
+        public Task<ServiceResponse<TicketElencoDto>> Annulla(ClaimsPrincipal chiamante, int id, VersioneDto dto)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.AsQueryable()
+                    .VisibiliA(chiamante)
+                    .FirstOrDefault(t => t.Id == id);
+
+                return Task.FromResult(ticket is null
+                    ? NonDisponibile<TicketElencoDto>(id)
+                    : Salva(ticket, ticket.Annulla(chiamante.EStaff(), dto.RowVersion), "Richiesta annullata"));
+            }
+        }
+
         public Task<ServiceResponse<TicketElencoDto>> Chiudi(ClaimsPrincipal chiamante, int id, VersioneDto dto)
         {
             lock (_db.Sync)

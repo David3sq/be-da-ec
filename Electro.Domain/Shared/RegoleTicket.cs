@@ -94,6 +94,23 @@ namespace Electro.Domain.Shared
             return null;
         }
 
+        public static string? Annulla(this Ticket ticket, bool daUfficio, byte[]? versione)
+        {
+            if (ticket.Stato is StatoTicket.Completo or StatoTicket.Annullato)
+                return "Il ticket è già chiuso: non si può annullare.";
+
+            if (ticket.Stato == StatoTicket.InEvasione && !daUfficio)
+                return "La richiesta è già stata approvata: per annullarla contatta l'ufficio.";
+
+            if (!ticket.RowVersion.SequenceEqual(versione ?? []))
+                return Modificato;
+
+            ticket.Stato = StatoTicket.Annullato;
+            ticket.DataChiusura = DateTime.UtcNow;
+
+            return null;
+        }
+
         private static string? BloccoDecisione(this Ticket ticket, byte[]? versione)
         {
             if (ticket.Stato != StatoTicket.Pending)
