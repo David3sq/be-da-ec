@@ -39,6 +39,12 @@ namespace Electro.Core.Controllers
             return Ok(await ticket.GetDaApprovare());
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<ActionResult<ServiceResponse<TicketDto>>> GetDettaglio(int id)
+        {
+            return this.Rispondi(await ticket.GetDettaglio(User, id));
+        }
+
         [HttpGet("{id:int}/costi")]
         public async Task<ActionResult<ServiceResponse<CostiTicketDto>>> GetCosti(int id)
         {

@@ -40,6 +40,29 @@ namespace Electro.Core.Services
             };
         }
 
+        public async Task<ServiceResponse<TicketDto>> GetDettaglio(ClaimsPrincipal chiamante, int id)
+        {
+            var ticket = await _context.Tickets.AsNoTracking()
+                .AsSplitQuery()
+                .VisibiliA(chiamante)
+                .Include(t => t.TicketAnagrafica)
+                .Include(t => t.Impianto.TipoImpianto)
+                .Include(t => t.Impianto.Proprietario.AnagraficaUtente)
+                .Include(t => t.UtenteCreatore.AnagraficaUtente)
+                .Include(t => t.Operatori)
+                .ThenInclude(o => o.Utente.AnagraficaUtente)
+                .Include(t => t.Operazioni)
+                .ThenInclude(o => o.MaterialiUtilizzati)
+                .ThenInclude(m => m.Materiale)
+                .FirstOrDefaultAsync(t => t.Id == id);
+
+            return ticket is null
+                ? await NonDisponibile<TicketDto>(id)
+                : ServiceResponse<TicketDto>.Riuscito(
+                    TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente()),
+                    "Ticket trovato");
+        }
+
         public async Task<ServiceResponse<CostiTicketDto>> GetCosti(ClaimsPrincipal chiamante, int id)
         {
             var ticket = await _context.Tickets.AsNoTracking()

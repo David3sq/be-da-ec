@@ -14,7 +14,7 @@ namespace Electro.Domain.Dto
         public List<MaterialeUtilizzatoDto> Materiali { get; set; } = [];
         public byte[] RowVersion { get; set; } = [];
 
-        public static OperazioneDto Da(Operazione operazione) => new()
+        public static OperazioneDto Da(Operazione operazione, bool conNote = true) => new()
         {
             Id = operazione.Id,
             TicketId = operazione.TicketId,
@@ -22,7 +22,7 @@ namespace Electro.Domain.Dto
             DataIntervento = operazione.DataIntervento is { } data ? DateOnly.FromDateTime(data) : null,
             DataCompletamento = operazione.DataCompletamento,
             CostoManodopera = operazione.CostoManodopera,
-            Note = operazione.Note,
+            Note = conNote ? operazione.Note : null,
             Materiali = MaterialeUtilizzatoDto.Da(operazione),
             RowVersion = operazione.RowVersion
         };

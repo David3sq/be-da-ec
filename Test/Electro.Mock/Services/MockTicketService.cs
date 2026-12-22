@@ -39,6 +39,22 @@ namespace Electro.Mock.Services
             }
         }
 
+        public Task<ServiceResponse<TicketDto>> GetDettaglio(ClaimsPrincipal chiamante, int id)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.AsQueryable()
+                    .VisibiliA(chiamante)
+                    .FirstOrDefault(t => t.Id == id);
+
+                return Task.FromResult(ticket is null
+                    ? NonDisponibile<TicketDto>(id)
+                    : ServiceResponse<TicketDto>.Riuscito(
+                        TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente()),
+                        "Ticket trovato"));
+            }
+        }
+
         public Task<ServiceResponse<CostiTicketDto>> GetCosti(ClaimsPrincipal chiamante, int id)
         {
             lock (_db.Sync)
