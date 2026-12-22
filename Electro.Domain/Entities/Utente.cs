@@ -29,6 +29,8 @@ namespace Electro.Domain.Entities
         // M:N — ticket su cui l'utente è assegnato come operatore (via TicketOperatore)
         public ICollection<TicketOperatore> TicketAssegnati { get; set; } = [];
 
+        public ICollection<Pagamento> PagamentiRegistrati { get; set; } = [];
+
         [Timestamp]
         public byte[] RowVersion { get; set; } = [];
     }

@@ -28,10 +28,11 @@ namespace Electro.Domain.Dto
         public string? MotivoRifiuto { get; set; }
         public List<OperatoreDto> Operatori { get; set; } = [];
         public List<OperazioneDto> Operazioni { get; set; } = [];
+        public List<PagamentoDto> Pagamenti { get; set; } = [];
         public CostiTicketDto Costi { get; set; } = new();
         public byte[] RowVersion { get; set; } = [];
 
-        public static TicketDto Da(Ticket ticket, bool conNoteOperazioni, bool conPagamento) => new()
+        public static TicketDto Da(Ticket ticket, bool conNoteOperazioni, bool conPagamento, bool conAutorePagamenti) => new()
         {
             Id = ticket.Id,
             Codice = ticket.Codice,
@@ -58,6 +59,7 @@ namespace Electro.Domain.Dto
                 .InOrdineDiData()
                 .Select(o => OperazioneDto.Da(o, conNoteOperazioni))
                 .ToList(),
+            Pagamenti = conPagamento ? PagamentoDto.Da(ticket, conAutorePagamenti) : [],
             Costi = CostiTicketDto.Da(ticket),
             RowVersion = ticket.RowVersion
         };

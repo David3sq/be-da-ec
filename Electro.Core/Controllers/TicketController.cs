@@ -3,6 +3,7 @@ using Electro.Domain.Interfaces;
 using Electro.Domain.Models;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Extensions;
+using Electro.Infrastructure.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -78,6 +79,13 @@ namespace Electro.Core.Controllers
         public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> Chiudi(int id, VersioneDto dto)
         {
             return this.Rispondi(await ticket.Chiudi(User, id, dto));
+        }
+
+        [HttpPost("{id:int}/pagamenti")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> RegistraPagamento(int id, NuovoPagamentoDto dto)
+        {
+            return this.Rispondi(await ticket.RegistraPagamento(User.IdUtente(), id, dto));
         }
     }
 }

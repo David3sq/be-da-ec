@@ -333,6 +333,42 @@ namespace Electro.Infrastructure.Migrations
                     b.ToTable("Operazioni");
                 });
 
+            modelBuilder.Entity("Electro.Domain.Entities.Pagamento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("Data")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("DataRegistrazione")
+                        .HasColumnType("datetime2");
+
+                    b.Property<decimal>("Importo")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("Metodo")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RegistratoDaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RegistratoDaId");
+
+                    b.HasIndex("TicketId");
+
+                    b.ToTable("Pagamenti");
+                });
+
             modelBuilder.Entity("Electro.Domain.Entities.Ticket", b =>
                 {
                     b.Property<int>("Id")
@@ -594,6 +630,24 @@ namespace Electro.Infrastructure.Migrations
                     b.Navigation("Ticket");
                 });
 
+            modelBuilder.Entity("Electro.Domain.Entities.Pagamento", b =>
+                {
+                    b.HasOne("Electro.Domain.Entities.Utente", "RegistratoDa")
+                        .WithMany("PagamentiRegistrati")
+                        .HasForeignKey("RegistratoDaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Electro.Domain.Entities.Ticket", "Ticket")
+                        .WithMany("Pagamenti")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("RegistratoDa");
+
+                    b.Navigation("Ticket");
+                });
+
             modelBuilder.Entity("Electro.Domain.Entities.Ticket", b =>
                 {
                     b.HasOne("Electro.Domain.Entities.Impianto", "Impianto")
@@ -660,6 +714,8 @@ namespace Electro.Infrastructure.Migrations
                     b.Navigation("Operatori");
 
                     b.Navigation("Operazioni");
+
+                    b.Navigation("Pagamenti");
                 });
 
             modelBuilder.Entity("Electro.Domain.Entities.TicketAnagrafica", b =>
@@ -679,6 +735,8 @@ namespace Electro.Infrastructure.Migrations
                     b.Navigation("DatiPagamentoUtente");
 
                     b.Navigation("Impianti");
+
+                    b.Navigation("PagamentiRegistrati");
 
                     b.Navigation("TicketAssegnati");
 

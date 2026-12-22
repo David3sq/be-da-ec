@@ -27,6 +27,7 @@ namespace Electro.Mock.Data
         public List<Operazione> Operazioni { get; } = [];
         public List<MaterialeUtilizzato> MaterialiUtilizzati { get; } = [];
         public List<TicketOperatore> TicketOperatori { get; } = [];
+        public List<Pagamento> Pagamenti { get; } = [];
 
         // Solo per il mock: password in chiaro per Id utente (niente hash/salt).
         public Dictionary<int, string> Password { get; } = [];

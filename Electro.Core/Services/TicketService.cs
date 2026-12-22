@@ -54,12 +54,14 @@ namespace Electro.Core.Services
                 .Include(t => t.Operazioni)
                 .ThenInclude(o => o.MaterialiUtilizzati)
                 .ThenInclude(m => m.Materiale)
+                .Include(t => t.Pagamenti)
+                .ThenInclude(p => p.RegistratoDa!.AnagraficaUtente)
                 .FirstOrDefaultAsync(t => t.Id == id);
 
             return ticket is null
                 ? await NonDisponibile<TicketDto>(id)
                 : ServiceResponse<TicketDto>.Riuscito(
-                    TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente(), conPagamento: !chiamante.ETecnico()),
+                    TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente(), conPagamento: !chiamante.ETecnico(), conAutorePagamenti: chiamante.EStaff()),
                     "Ticket trovato");
         }
 
@@ -147,6 +149,26 @@ namespace Electro.Core.Services
                 return ServiceResponse<TicketElencoDto>.NonPermesso("Solo il tecnico responsabile o l'ufficio possono chiudere il ticket");
 
             return await Salva(ticket, ticket.Chiudi(dto.RowVersion), "Ticket chiuso", !chiamante.ETecnico());
+        }
+
+        public async Task<ServiceResponse<TicketElencoDto>> RegistraPagamento(int utenteId, int id, NuovoPagamentoDto dto)
+        {
+            var ticket = await _context.Tickets.FirstOrDefaultAsync(t => t.Id == id);
+
+            if (ticket is null)
+                return ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato");
+
+            if (ticket.BloccoPagamento(dto.RowVersion) is { } blocco)
+                return ServiceResponse<TicketElencoDto>.InConflitto(blocco);
+
+            var errori = dto.Controlla(ticket.Residuo());
+
+            if (errori.Count > 0)
+                return ServiceResponse<TicketElencoDto>.NonValido(errori);
+
+            ticket.RegistraPagamento(dto.NuovoPagamento(utenteId));
+
+            return await Salva(ticket, null, "Pagamento registrato");
         }
 
         private async Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)

@@ -18,6 +18,7 @@ namespace Electro.Infrastructure.Data
         public DbSet<Operazione> Operazioni { get; set; } = default!;
         public DbSet<MaterialeUtilizzato> MaterialiUtilizzati { get; set; } = default!;
         public DbSet<TicketOperatore> TicketOperatori { get; set; } = default!;
+        public DbSet<Pagamento> Pagamenti { get; set; } = default!;
 
         protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
         {
@@ -48,6 +49,9 @@ namespace Electro.Infrastructure.Data
 
             modelBuilder.Entity<Ticket>()
                         .Property(t => t.ImportoPagato).HasPrecision(18, 2);
+
+            modelBuilder.Entity<Pagamento>()
+                        .Property(p => p.Importo).HasPrecision(18, 2);
 
             // ---- Indici univoci: il database rifiuta i duplicati ----
             // Funzionano solo su colonne con MaxLength (SQL Server non indicizza nvarchar(max)).
@@ -98,6 +102,18 @@ namespace Electro.Infrastructure.Data
                         .HasOne(i => i.TipoImpianto)
                         .WithMany(t => t.Impianti)
                         .HasForeignKey(i => i.TipoImpiantoId)
+                        .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Pagamento>()
+                        .HasOne(p => p.Ticket)
+                        .WithMany(t => t.Pagamenti)
+                        .HasForeignKey(p => p.TicketId)
+                        .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Pagamento>()
+                        .HasOne(p => p.RegistratoDa)
+                        .WithMany(u => u.PagamentiRegistrati)
+                        .HasForeignKey(p => p.RegistratoDaId)
                         .OnDelete(DeleteBehavior.Restrict);
         }
     }

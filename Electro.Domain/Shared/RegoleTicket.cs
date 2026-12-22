@@ -111,6 +111,29 @@ namespace Electro.Domain.Shared
             return null;
         }
 
+        public static decimal Residuo(this Ticket ticket) =>
+            PagamentoTicketDto.Da(ticket)?.Residuo ?? 0;
+
+        public static string? BloccoPagamento(this Ticket ticket, byte[]? versione)
+        {
+            if (ticket.Stato != StatoTicket.Completo)
+                return "Il ticket non è chiuso: i pagamenti si registrano dopo la chiusura.";
+
+            if (!ticket.RowVersion.SequenceEqual(versione ?? []))
+                return Modificato;
+
+            return ticket.Residuo() == 0 ? "Su questo ticket non resta nulla da incassare." : null;
+        }
+
+        public static void RegistraPagamento(this Ticket ticket, Pagamento pagamento)
+        {
+            ticket.Pagamenti.Add(pagamento);
+            ticket.ImportoPagato = (ticket.ImportoPagato ?? 0) + pagamento.Importo;
+            ticket.MetodoPagamento = pagamento.Metodo;
+            ticket.DataPagamento = pagamento.Data;
+            ticket.StatoPagamento = ticket.Residuo() == 0 ? StatoPagamento.Pagato : StatoPagamento.PagatoParziale;
+        }
+
         private static string? BloccoDecisione(this Ticket ticket, byte[]? versione)
         {
             if (ticket.Stato != StatoTicket.Pending)

@@ -50,7 +50,7 @@ namespace Electro.Mock.Services
                 return Task.FromResult(ticket is null
                     ? NonDisponibile<TicketDto>(id)
                     : ServiceResponse<TicketDto>.Riuscito(
-                        TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente(), conPagamento: !chiamante.ETecnico()),
+                        TicketDto.Da(ticket, conNoteOperazioni: !chiamante.ECliente(), conPagamento: !chiamante.ETecnico(), conAutorePagamenti: chiamante.EStaff()),
                         "Ticket trovato"));
             }
         }
@@ -147,6 +147,31 @@ namespace Electro.Mock.Services
             }
         }
 
+        public Task<ServiceResponse<TicketElencoDto>> RegistraPagamento(int utenteId, int id, NuovoPagamentoDto dto)
+        {
+            lock (_db.Sync)
+            {
+                var ticket = _db.Tickets.FirstOrDefault(t => t.Id == id);
+
+                if (ticket is null)
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.NonTrovato("Ticket non trovato"));
+
+                if (ticket.BloccoPagamento(dto.RowVersion) is { } blocco)
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.InConflitto(blocco));
+
+                var errori = dto.Controlla(ticket.Residuo());
+
+                if (errori.Count > 0)
+                    return Task.FromResult(ServiceResponse<TicketElencoDto>.NonValido(errori));
+
+                var pagamento = dto.NuovoPagamento(utenteId);
+                Collega(pagamento, ticket);
+                ticket.RegistraPagamento(pagamento);
+
+                return Task.FromResult(Salva(ticket, null, "Pagamento registrato"));
+            }
+        }
+
         private Task<ServiceResponse<TicketElencoDto>> Aggiorna(int id, Func<Ticket, string?> regola, string messaggio)
         {
             lock (_db.Sync)
@@ -189,6 +214,16 @@ namespace Electro.Mock.Services
 
             ticket.UtenteCreatore = _db.Utenti.First(u => u.Id == ticket.UtenteCreatoreId);
             ticket.UtenteCreatore.TicketCreati.Add(ticket);
+        }
+
+        private void Collega(Pagamento pagamento, Ticket ticket)
+        {
+            pagamento.Id = _db.Pagamenti.Count == 0 ? 1 : _db.Pagamenti.Max(p => p.Id) + 1;
+            pagamento.TicketId = ticket.Id;
+            pagamento.Ticket = ticket;
+            pagamento.RegistratoDa = _db.Utenti.FirstOrDefault(u => u.Id == pagamento.RegistratoDaId);
+            pagamento.RegistratoDa?.PagamentiRegistrati.Add(pagamento);
+            _db.Pagamenti.Add(pagamento);
         }
 
         private void SalvaConCodice(Ticket ticket)

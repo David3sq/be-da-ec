@@ -43,6 +43,8 @@ namespace Electro.Domain.Entities
         // M:N — operatori assegnati (via TicketOperatore)
         public ICollection<TicketOperatore> Operatori { get; set; } = [];
 
+        public ICollection<Pagamento> Pagamenti { get; set; } = [];
+
         [Timestamp]
         public byte[] RowVersion { get; set; } = [];
     }

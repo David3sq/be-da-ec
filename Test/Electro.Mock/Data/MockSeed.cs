@@ -253,6 +253,12 @@ namespace Electro.Mock.Data
                 new TicketOperatore { TicketId = 5, UtenteId = 3, IsResponsabilePrincipale = true, DataAssegnazione = Data(2026, 9, 13) }
             ]);
 
+            db.Pagamenti.AddRange(
+            [
+                new Pagamento { Id = 1, TicketId = 1, Importo = 4552.00m, Metodo = MetodoPagamento.Bonifico, Data = Data(2025, 6, 20), DataRegistrazione = Data(2025, 6, 20), RegistratoDaId = 2 },
+                new Pagamento { Id = 2, TicketId = 5, Importo = 100.00m, Metodo = MetodoPagamento.Contanti, Data = Data(2026, 9, 14), DataRegistrazione = Data(2026, 9, 14), RegistratoDaId = 2 }
+            ]);
+
             db.Operazioni.AddRange(
             [
                 new Operazione
@@ -347,6 +353,15 @@ namespace Electro.Mock.Data
 
                 assegnazione.Utente = utenti[assegnazione.UtenteId];
                 assegnazione.Utente.TicketAssegnati.Add(assegnazione);
+            }
+
+            foreach (var pagamento in db.Pagamenti)
+            {
+                pagamento.Ticket = tickets[pagamento.TicketId];
+                pagamento.Ticket.Pagamenti.Add(pagamento);
+
+                pagamento.RegistratoDa = db.Utenti.Find(u => u.Id == pagamento.RegistratoDaId);
+                pagamento.RegistratoDa?.PagamentiRegistrati.Add(pagamento);
             }
 
             foreach (var operazione in db.Operazioni)
