@@ -1,13 +1,12 @@
 using Electro.Domain.Entities;
 using Electro.Domain.Models;
+using Electro.Domain.Shared;
 using System.ComponentModel.DataAnnotations;
 
 namespace Electro.Domain.Dto
 {
     public class FiltroTicketDto
     {
-        private static readonly TimeZoneInfo FusoItaliano = TimeZoneInfo.FindSystemTimeZoneById("Europe/Rome");
-
         public StatoTicket? Stato { get; set; }
         public int? ImpiantoId { get; set; }
         public DateOnly? Da { get; set; }
@@ -26,13 +25,13 @@ namespace Electro.Domain.Dto
 
             if (Da is { } da)
             {
-                var inizio = TimeZoneInfo.ConvertTimeToUtc(da.ToDateTime(TimeOnly.MinValue), FusoItaliano);
+                var inizio = TimeZoneInfo.ConvertTimeToUtc(da.ToDateTime(TimeOnly.MinValue), OraItaliana.Fuso);
                 ticket = ticket.Where(t => t.DataCreazione >= inizio);
             }
 
             if (A is { } a)
             {
-                var fine = TimeZoneInfo.ConvertTimeToUtc(a.ToDateTime(TimeOnly.MaxValue), FusoItaliano);
+                var fine = TimeZoneInfo.ConvertTimeToUtc(a.ToDateTime(TimeOnly.MaxValue), OraItaliana.Fuso);
                 ticket = ticket.Where(t => t.DataCreazione <= fine);
             }
 

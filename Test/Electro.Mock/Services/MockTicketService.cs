@@ -1,4 +1,5 @@
 using Electro.Domain.Dto;
+using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Security;
@@ -35,6 +36,15 @@ namespace Electro.Mock.Services
                     Message = totale == 0 ? "Nessun ticket trovato" : "Ticket trovati"
                 });
             }
+        }
+
+        private void SalvaConCodice(Ticket ticket)
+        {
+            var ultimo = _db.Tickets.AsQueryable().Progressivi().FirstOrDefault();
+
+            ticket.Id = _db.Tickets.Count == 0 ? 1 : _db.Tickets.Max(t => t.Id) + 1;
+            ticket.Codice = CodiceTicket.Successivo(ticket.DataCreazione, ultimo);
+            _db.Tickets.Add(ticket);
         }
     }
 }

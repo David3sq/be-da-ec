@@ -1,7 +1,9 @@
 using Electro.Domain.Dto;
+using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
+using Electro.Infrastructure.Extensions;
 using Electro.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
@@ -10,6 +12,8 @@ namespace Electro.Core.Services
 {
     public class TicketService : ITicketService
     {
+        private const int TentativiCodice = 50;
+
         private readonly ElectroContext _context;
 
         public TicketService(ElectroContext context)
@@ -33,6 +37,27 @@ namespace Electro.Core.Services
                 },
                 Message = totale == 0 ? "Nessun ticket trovato" : "Ticket trovati"
             };
+        }
+
+        private async Task SalvaConCodice(Ticket ticket)
+        {
+            _context.Tickets.Add(ticket);
+
+            for (var tentativo = 1; ; tentativo++)
+            {
+                var ultimo = await _context.Tickets.Progressivi().FirstOrDefaultAsync();
+                ticket.Codice = CodiceTicket.Successivo(ticket.DataCreazione, ultimo);
+
+                try
+                {
+                    await _context.SaveChangesAsync();
+                    return;
+                }
+                catch (DbUpdateException ex) when (ex.ViolaUnicita() && tentativo < TentativiCodice)
+                {
+                    continue;
+                }
+            }
         }
     }
 }
