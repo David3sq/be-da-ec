@@ -3,7 +3,7 @@ using Electro.Domain.Entities;
 using Electro.Domain.Interfaces;
 using Electro.Domain.Shared;
 using Electro.Infrastructure.Data;
-using Microsoft.Data.SqlClient;
+using Electro.Infrastructure.Extensions;
 using Microsoft.EntityFrameworkCore;
 
 namespace Electro.Core.Services
@@ -71,7 +71,7 @@ namespace Electro.Core.Services
             {
                 await _context.SaveChangesAsync();
             }
-            catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException || ex.InnerException is SqlException { Number: 2601 or 2627 })
+            catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException || ex.ViolaUnicita())
             {
                 response.Conflitto = true;
                 response.Message = "Il profilo è stato modificato nel frattempo: ricaricalo e riprova.";

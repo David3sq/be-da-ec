@@ -136,6 +136,11 @@ namespace Electro.Mock.Data
                 new Materiale { Id = 5, Codice = "SEN-PIR", Nome = "Sensore di movimento PIR", PrezzoUnitario = 28.90m },
                 new Materiale { Id = 6, Codice = "REL-PP", Nome = "Rele' passo-passo", Descrizione = "Fuori produzione", PrezzoUnitario = 9.50m, IsAttivo = false }
             ]);
+
+            foreach (var materiale in db.Materiali)
+            {
+                materiale.RowVersion = db.NuovaVersione();
+            }
         }
 
         // ------------------------------------------------------------------
