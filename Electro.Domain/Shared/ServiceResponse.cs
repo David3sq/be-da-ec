@@ -21,6 +21,9 @@ namespace Electro.Domain.Shared
         public static ServiceResponse<T> NonTrovato(string message) =>
             new() { Success = false, Message = message };
 
+        public static ServiceResponse<T> NonPermesso(string message) =>
+            new() { Success = false, Vietato = true, Message = message };
+
         public static ServiceResponse<T> InConflitto(string message) =>
             new() { Success = false, Conflitto = true, Message = message };
 

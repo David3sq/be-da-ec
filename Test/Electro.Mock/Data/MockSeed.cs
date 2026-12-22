@@ -275,6 +275,11 @@ namespace Electro.Mock.Data
                 }
             ]);
 
+            foreach (var operazione in db.Operazioni)
+            {
+                operazione.RowVersion = db.NuovaVersione();
+            }
+
             db.MaterialiUtilizzati.AddRange(
             [
                 new MaterialeUtilizzato { Id = 1, OperazioneId = 1, MaterialeId = 3, Quantita = 12m, PrezzoUnitarioStorico = 165.00m },
