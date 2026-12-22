@@ -29,6 +29,43 @@ namespace Electro.Domain.Shared
             return null;
         }
 
+        public static string? BloccoLavorazione(this Ticket ticket) =>
+            ticket.Stato == StatoTicket.InEvasione ? null : "Il ticket non è in lavorazione: non si può modificare.";
+
+        public static string? Assegna(this Ticket ticket, TicketOperatore operatore)
+        {
+            if (ticket.BloccoLavorazione() is { } blocco)
+                return blocco;
+
+            if (ticket.Operatori.Any(o => o.UtenteId == operatore.UtenteId))
+                return "Il tecnico è già assegnato a questo ticket.";
+
+            ticket.Operatori.Add(operatore);
+
+            return null;
+        }
+
+        public static string? Rimuovi(this Ticket ticket, TicketOperatore operatore)
+        {
+            if (ticket.BloccoLavorazione() is { } blocco)
+                return blocco;
+
+            ticket.Operatori.Remove(operatore);
+
+            return null;
+        }
+
+        public static string? ImpostaResponsabile(this Ticket ticket, TicketOperatore responsabile)
+        {
+            if (ticket.BloccoLavorazione() is { } blocco)
+                return blocco;
+
+            foreach (var operatore in ticket.Operatori)
+                operatore.IsResponsabilePrincipale = operatore == responsabile;
+
+            return null;
+        }
+
         private static string? BloccoDecisione(this Ticket ticket, byte[]? versione)
         {
             if (ticket.Stato != StatoTicket.Pending)
