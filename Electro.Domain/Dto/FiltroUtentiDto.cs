@@ -1,4 +1,5 @@
 using Electro.Domain.Entities;
+using Electro.Domain.Shared;
 using System.ComponentModel.DataAnnotations;
 
 namespace Electro.Domain.Dto
@@ -24,7 +25,7 @@ namespace Electro.Domain.Dto
             if (Abilitato is { } abilitato)
                 utenti = utenti.Where(u => u.IsEnabled == abilitato);
 
-            foreach (var parola in (Cerca ?? string.Empty).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            foreach (var parola in Cerca.Parole())
             {
                 utenti = utenti.Where(u =>
                     u.Email.ToLower().Contains(parola)

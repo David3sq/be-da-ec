@@ -20,6 +20,11 @@ namespace Electro.Mock.Services
 
         public Task<ServiceResponse<PaginaDto<TicketElencoDto>>> GetElenco(ClaimsPrincipal chiamante, FiltroTicketDto filtro)
         {
+            var vista = chiamante.Vista();
+
+            if (filtro.ChiedePagamenti() && !vista.Pagamenti)
+                return Task.FromResult(ServiceResponse<PaginaDto<TicketElencoDto>>.NonPermesso(FiltroTicketDto.PagamentiRiservati));
+
             lock (_db.Sync)
             {
                 var query = filtro.Applica(_db.Tickets.AsQueryable().VisibiliA(chiamante));
@@ -30,7 +35,7 @@ namespace Electro.Mock.Services
                 {
                     Data = new PaginaDto<TicketElencoDto>
                     {
-                        Elementi = query.Pagina(pagina).Select(TicketElencoDto.Da(chiamante.Vista())).ToList(),
+                        Elementi = query.Pagina(pagina).Select(TicketElencoDto.Da(vista)).ToList(),
                         Pagina = pagina,
                         Totale = totale
                     },

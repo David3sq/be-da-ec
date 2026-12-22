@@ -7,5 +7,8 @@ namespace Electro.Domain.Shared
 
         public static string EmailNormalizzata(this string testo) =>
             testo.Trim().ToLowerInvariant();
+
+        public static string[] Parole(this string? testo) =>
+            (testo ?? string.Empty).ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries);
     }
 }

@@ -24,7 +24,7 @@ namespace Electro.Core.Controllers
         [HttpGet]
         public async Task<ActionResult<ServiceResponse<PaginaDto<TicketElencoDto>>>> GetElenco([FromQuery] FiltroTicketDto filtro)
         {
-            return Ok(await ticket.GetElenco(User, filtro));
+            return this.Rispondi(await ticket.GetElenco(User, filtro));
         }
 
         [HttpPost]

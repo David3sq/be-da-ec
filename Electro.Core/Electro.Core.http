@@ -16,6 +16,11 @@ Authorization: Bearer {{token}}
 
 ###
 
+GET {{Electro.Core_HostAddress}}/api/ticket?cerca=rossi&situazione=DaPagare
+Authorization: Bearer {{token}}
+
+###
+
 GET {{Electro.Core_HostAddress}}/api/ticket/1
 Authorization: Bearer {{token}}
 
