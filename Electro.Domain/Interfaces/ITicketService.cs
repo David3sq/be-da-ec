@@ -15,6 +15,7 @@ namespace Electro.Domain.Interfaces
         Task<ServiceResponse<TicketElencoDto>> Rifiuta(int id, RifiutaTicketDto dto);
         Task<ServiceResponse<TicketElencoDto>> Annulla(ClaimsPrincipal chiamante, int id, VersioneDto dto);
         Task<ServiceResponse<TicketElencoDto>> Chiudi(ClaimsPrincipal chiamante, int id, VersioneDto dto);
+        Task<ServiceResponse<TicketElencoDto>> ConfermaImporto(int id, ConfermaImportoDto dto);
         Task<ServiceResponse<TicketElencoDto>> RegistraPagamento(int utenteId, int id, NuovoPagamentoDto dto);
     }
 }

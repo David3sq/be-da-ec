@@ -9,6 +9,7 @@ namespace Electro.Domain.Shared
         private const decimal MinimoOnline = 0.50m;
 
         public const string Modificato = "Il ticket è stato modificato nel frattempo: ricaricalo e riprova.";
+        public const string PrezzoDaConfermare = "Il prezzo sarà visibile dopo la conferma dell'ufficio.";
 
         public static string? Approva(this Ticket ticket, byte[]? versione)
         {
@@ -86,15 +87,34 @@ namespace Electro.Domain.Shared
             if (ticket.Operazioni.Any(o => o.DataCompletamento is null))
                 return "Ci sono operazioni ancora da completare.";
 
-            var totale = CostiTicketDto.Da(ticket).TotaleIntervento;
-
             ticket.Stato = StatoTicket.Completo;
             ticket.DataChiusura = DateTime.UtcNow;
-            ticket.ImportoTotale = totale;
-            ticket.StatoPagamento = totale == 0 ? StatoPagamento.Pagato : StatoPagamento.NonPagato;
+            ticket.ImportoTotale = CostiTicketDto.Da(ticket).TotaleIntervento;
 
             return null;
         }
+
+        public static string? ConfermaImporto(this Ticket ticket, decimal? importo, string? nota, byte[]? versione)
+        {
+            if (ticket.Stato != StatoTicket.Completo)
+                return "Il ticket non è chiuso: l'importo si conferma dopo la chiusura.";
+
+            if (!ticket.RowVersion.SequenceEqual(versione ?? []))
+                return Modificato;
+
+            if (ticket.ImportoPagato > 0)
+                return "Su questo ticket c'è già un pagamento: l'importo non si può più cambiare.";
+
+            ticket.ImportoTotale = importo ?? ticket.ImportoTotale;
+            ticket.NotaImporto = nota.ValoreONull();
+            ticket.DataConfermaImporto = DateTime.UtcNow;
+            ticket.StatoPagamento = ticket.Residuo() == 0 ? StatoPagamento.Pagato : StatoPagamento.NonPagato;
+
+            return null;
+        }
+
+        public static bool PrezziVisibili(this Ticket ticket, VistaTicket vista) =>
+            vista.PrezziDaConfermare || ticket.DataConfermaImporto is not null;
 
         public static string? Annulla(this Ticket ticket, bool daUfficio, byte[]? versione)
         {
@@ -124,6 +144,9 @@ namespace Electro.Domain.Shared
             if (!ticket.RowVersion.SequenceEqual(versione ?? []))
                 return Modificato;
 
+            if (ticket.DataConfermaImporto is null)
+                return "L'importo non è ancora confermato: confermalo prima di registrare un pagamento.";
+
             return ticket.Residuo() == 0 ? "Su questo ticket non resta nulla da incassare." : null;
         }
 
@@ -131,6 +154,9 @@ namespace Electro.Domain.Shared
         {
             if (ticket.Stato != StatoTicket.Completo)
                 return "Il ticket non è ancora chiuso: si paga a lavoro finito.";
+
+            if (ticket.DataConfermaImporto is null)
+                return "L'ufficio non ha ancora confermato l'importo: si paga dopo la conferma.";
 
             return ticket.Residuo() switch
             {

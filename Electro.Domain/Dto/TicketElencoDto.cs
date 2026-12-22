@@ -1,5 +1,6 @@
 using Electro.Domain.Entities;
 using Electro.Domain.Models;
+using Electro.Domain.Shared;
 using System.Linq.Expressions;
 
 namespace Electro.Domain.Dto
@@ -17,12 +18,13 @@ namespace Electro.Domain.Dto
         public DateTime DataCreazione { get; set; }
         public DateTime? DataChiusura { get; set; }
         public decimal? ImportoTotale { get; set; }
+        public DateTime? DataConfermaImporto { get; set; }
         public PagamentoTicketDto? Pagamento { get; set; }
         public string? Note { get; set; }
         public string? MotivoRifiuto { get; set; }
         public byte[] RowVersion { get; set; } = [];
 
-        public static Expression<Func<Ticket, TicketElencoDto>> Da(bool conPagamento) => t => new TicketElencoDto
+        public static Expression<Func<Ticket, TicketElencoDto>> Da(VistaTicket vista) => t => new TicketElencoDto
         {
             Id = t.Id,
             Codice = t.Codice,
@@ -36,8 +38,9 @@ namespace Electro.Domain.Dto
             Stato = t.Stato,
             DataCreazione = t.DataCreazione,
             DataChiusura = t.DataChiusura,
-            ImportoTotale = t.ImportoTotale,
-            Pagamento = conPagamento && t.ImportoTotale != null
+            ImportoTotale = vista.PrezziDaConfermare || t.DataConfermaImporto != null ? t.ImportoTotale : null,
+            DataConfermaImporto = t.DataConfermaImporto,
+            Pagamento = vista.Pagamenti && t.DataConfermaImporto != null && t.ImportoTotale != null
                 ? new PagamentoTicketDto
                 {
                     Totale = t.ImportoTotale.Value,

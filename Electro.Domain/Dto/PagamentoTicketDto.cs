@@ -11,7 +11,7 @@ namespace Electro.Domain.Dto
         public StatoPagamento Stato { get; set; }
 
         public static PagamentoTicketDto? Da(Ticket ticket) =>
-            ticket.ImportoTotale is { } totale
+            ticket is { DataConfermaImporto: not null, ImportoTotale: { } totale }
                 ? new PagamentoTicketDto
                 {
                     Totale = totale,

@@ -81,6 +81,13 @@ namespace Electro.Core.Controllers
             return this.Rispondi(await ticket.Chiudi(User, id, dto));
         }
 
+        [HttpPost("{id:int}/conferma-importo")]
+        [Authorize(Policy = "Admin")]
+        public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> ConfermaImporto(int id, ConfermaImportoDto dto)
+        {
+            return this.Rispondi(await ticket.ConfermaImporto(id, dto));
+        }
+
         [HttpPost("{id:int}/pagamenti")]
         [Authorize(Policy = "Admin")]
         public async Task<ActionResult<ServiceResponse<TicketElencoDto>>> RegistraPagamento(int id, NuovoPagamentoDto dto)

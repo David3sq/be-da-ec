@@ -51,21 +51,82 @@ namespace Electro.Tests
         }
 
         [Fact]
-        public void AllaChiusuraIlTotaleVieneSalvato()
+        public void AllaChiusuraIlTotaleVieneSalvatoMaNonConfermato()
         {
-            var ticket = TicketConMateriali((2m, 10.25m));
+            var ticket = TicketChiuso((2m, 10.25m));
 
-            Assert.Null(ticket.Chiudi(ticket.RowVersion));
+            Assert.Equal((20.50m, null, 0m), (ticket.ImportoTotale, ticket.DataConfermaImporto, ticket.Residuo()));
             Assert.Equal(CostiTicketDto.Da(ticket).TotaleIntervento, ticket.ImportoTotale);
-            Assert.Equal((20.50m, StatoPagamento.NonPagato), (ticket.Residuo(), ticket.StatoPagamento));
+        }
+
+        [Fact]
+        public void LUfficioConfermaIlTotaleCalcolato()
+        {
+            var ticket = TicketChiuso((2m, 10.25m));
+
+            Assert.Null(ticket.ConfermaImporto(null, null, ticket.RowVersion));
+            Assert.NotNull(ticket.DataConfermaImporto);
+            Assert.Equal((20.50m, 20.50m, StatoPagamento.NonPagato), (ticket.ImportoTotale, ticket.Residuo(), ticket.StatoPagamento));
+        }
+
+        [Fact]
+        public void LImportoSiCorreggeFinoAlPrimoPagamento()
+        {
+            var ticket = TicketChiuso((2m, 10.25m));
+
+            Assert.Null(ticket.ConfermaImporto(30m, "IVA inclusa", ticket.RowVersion));
+            Assert.Null(ticket.ConfermaImporto(25m, null, ticket.RowVersion));
+            Assert.Equal((25m, 25m), (ticket.ImportoTotale, ticket.Residuo()));
+
+            ticket.RegistraPagamento(new Pagamento { Importo = 10m });
+
+            Assert.NotNull(ticket.ConfermaImporto(20m, null, ticket.RowVersion));
+            Assert.Equal((25m, 15m), (ticket.ImportoTotale, ticket.Residuo()));
+        }
+
+        [Fact]
+        public void SenzaConfermaNonSiPaga()
+        {
+            var ticket = TicketChiuso((2m, 10.25m));
+
+            Assert.NotNull(ticket.BloccoPagamento(ticket.RowVersion));
+            Assert.NotNull(ticket.BloccoPagamentoOnline());
+
+            Assert.Null(ticket.ConfermaImporto(null, null, ticket.RowVersion));
+            Assert.Null(ticket.BloccoPagamento(ticket.RowVersion));
+            Assert.Null(ticket.BloccoPagamentoOnline());
+        }
+
+        [Fact]
+        public void IlClienteVedeIPrezziSoloDopoLaConferma()
+        {
+            var ticket = Ticket("TCK-2026-0005");
+            ticket.DataConfermaImporto = null;
+
+            var prima = TicketDto.Da(ticket, VistaTicket.Cliente);
+
+            Assert.Null(prima.ImportoTotale);
+            Assert.Null(prima.Costi);
+            Assert.Null(prima.Pagamento);
+            Assert.Null(TicketElencoDto.Da(VistaTicket.Cliente).Compile()(ticket).ImportoTotale);
+            Assert.All(prima.Operazioni, o => Assert.Null(o.CostoManodopera));
+            Assert.All(prima.Operazioni.SelectMany(o => o.Materiali), m => Assert.Null(m.PrezzoUnitarioStorico));
+            Assert.Equal(132.40m, TicketDto.Da(ticket, VistaTicket.Ufficio).Costi?.TotaleIntervento);
+
+            ticket.DataConfermaImporto = DateTime.UtcNow;
+
+            var dopo = TicketDto.Da(ticket, VistaTicket.Cliente);
+
+            Assert.Equal((132.40m, 132.40m, 32.40m), (dopo.ImportoTotale, dopo.Costi?.ImportoConfermato, dopo.Pagamento?.Residuo));
+            Assert.Equal(120.00m, dopo.Operazioni.Single().CostoManodopera);
         }
 
         [Fact]
         public void UnInterventoGratuitoRisultaPagato()
         {
-            var ticket = TicketConMateriali();
+            var ticket = TicketChiuso();
 
-            Assert.Null(ticket.Chiudi(ticket.RowVersion));
+            Assert.Null(ticket.ConfermaImporto(null, null, ticket.RowVersion));
             Assert.Equal((0m, StatoPagamento.Pagato), (ticket.ImportoTotale, ticket.StatoPagamento));
         }
 
@@ -77,7 +138,7 @@ namespace Electro.Tests
         [InlineData(132.40, 0.00, StatoPagamento.Rimborsato, 0.00)]
         public void IlResiduoNonEMaiNegativo(decimal totale, decimal pagato, StatoPagamento stato, decimal residuo)
         {
-            var ticket = new Ticket { ImportoTotale = totale, ImportoPagato = pagato, StatoPagamento = stato };
+            var ticket = new Ticket { ImportoTotale = totale, ImportoPagato = pagato, StatoPagamento = stato, DataConfermaImporto = DateTime.UtcNow };
 
             Assert.Equal(residuo, ticket.Residuo());
         }
@@ -106,6 +167,15 @@ namespace Electro.Tests
         }
 
         private Ticket Ticket(string codice) => _db.Tickets.Single(t => t.Codice == codice);
+
+        private static Ticket TicketChiuso(params (decimal Quantita, decimal Prezzo)[] righe)
+        {
+            var ticket = TicketConMateriali(righe);
+
+            Assert.Null(ticket.Chiudi(ticket.RowVersion));
+
+            return ticket;
+        }
 
         private static Ticket TicketConMateriali(params (decimal Quantita, decimal Prezzo)[] righe) => new()
         {

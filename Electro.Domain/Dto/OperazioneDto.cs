@@ -14,16 +14,16 @@ namespace Electro.Domain.Dto
         public List<MaterialeUtilizzatoDto> Materiali { get; set; } = [];
         public byte[] RowVersion { get; set; } = [];
 
-        public static OperazioneDto Da(Operazione operazione, bool conNote = true) => new()
+        public static OperazioneDto Da(Operazione operazione, bool conNote = true, bool conPrezzi = true) => new()
         {
             Id = operazione.Id,
             TicketId = operazione.TicketId,
             Descrizione = operazione.Descrizione,
             DataIntervento = operazione.DataIntervento is { } data ? DateOnly.FromDateTime(data) : null,
             DataCompletamento = operazione.DataCompletamento,
-            CostoManodopera = operazione.CostoManodopera,
+            CostoManodopera = conPrezzi ? operazione.CostoManodopera : null,
             Note = conNote ? operazione.Note : null,
-            Materiali = MaterialeUtilizzatoDto.Da(operazione),
+            Materiali = MaterialeUtilizzatoDto.Da(operazione, conPrezzi),
             RowVersion = operazione.RowVersion
         };
     }

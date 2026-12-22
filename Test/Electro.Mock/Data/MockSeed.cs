@@ -204,7 +204,8 @@ namespace Electro.Mock.Data
                     DataCreazione = Data(2025, 5, 20), DataChiusura = Data(2025, 6, 12),
                     Stato = StatoTicket.Completo,
                     StatoPagamento = StatoPagamento.Pagato, MetodoPagamento = MetodoPagamento.Bonifico,
-                    DataPagamento = Data(2025, 6, 20), ImportoTotale = 4552.00m, ImportoPagato = 4552.00m
+                    DataPagamento = Data(2025, 6, 20), ImportoTotale = 4552.00m, ImportoPagato = 4552.00m,
+                    DataConfermaImporto = Data(2025, 6, 13)
                 },
                 // Manutenzione in corso: un'operazione iniziata ma non completata.
                 new Ticket
@@ -235,7 +236,8 @@ namespace Electro.Mock.Data
                     DataCreazione = Data(2026, 9, 12), DataChiusura = Data(2026, 9, 14),
                     Stato = StatoTicket.Completo,
                     StatoPagamento = StatoPagamento.PagatoParziale, MetodoPagamento = MetodoPagamento.Contanti,
-                    DataPagamento = Data(2026, 9, 14), ImportoTotale = 132.40m, ImportoPagato = 100.00m
+                    DataPagamento = Data(2026, 9, 14), ImportoTotale = 132.40m, ImportoPagato = 100.00m,
+                    DataConfermaImporto = Data(2026, 9, 14)
                 }
             ]);
 

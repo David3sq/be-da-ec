@@ -1,5 +1,6 @@
 using Electro.Domain.Entities;
 using Electro.Domain.Models;
+using Electro.Domain.Shared;
 using System.Linq.Expressions;
 
 namespace Electro.Domain.Dto
@@ -19,7 +20,7 @@ namespace Electro.Domain.Dto
         public List<TicketElencoDto> Storico { get; set; } = [];
         public byte[] RowVersion { get; set; } = [];
 
-        public static Expression<Func<Impianto, ImpiantoDto>> Da(bool conPagamento) => i => new ImpiantoDto
+        public static Expression<Func<Impianto, ImpiantoDto>> Da(VistaTicket vista) => i => new ImpiantoDto
         {
             Id = i.Id,
             Nome = i.Nome,
@@ -36,7 +37,7 @@ namespace Electro.Domain.Dto
             Storico = i.Ticket.AsQueryable()
                 .OrderByDescending(t => t.DataCreazione)
                 .ThenByDescending(t => t.Id)
-                .Select(TicketElencoDto.Da(conPagamento))
+                .Select(TicketElencoDto.Da(vista))
                 .ToList(),
             RowVersion = i.RowVersion
         };

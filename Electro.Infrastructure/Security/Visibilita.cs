@@ -1,10 +1,19 @@
 using Electro.Domain.Entities;
+using Electro.Domain.Shared;
 using System.Security.Claims;
 
 namespace Electro.Infrastructure.Security
 {
     public static class Visibilita
     {
+        public static VistaTicket Vista(this ClaimsPrincipal chiamante)
+        {
+            if (chiamante.EStaff())
+                return VistaTicket.Ufficio;
+
+            return chiamante.ETecnico() ? VistaTicket.Tecnico : VistaTicket.Cliente;
+        }
+
         public static IQueryable<Ticket> VisibiliA(this IQueryable<Ticket> ticket, ClaimsPrincipal chiamante)
         {
             if (chiamante.EStaff())

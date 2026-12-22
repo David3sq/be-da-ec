@@ -21,6 +21,9 @@ namespace Electro.Domain.Entities
         public MetodoPagamento? MetodoPagamento { get; set; }
         public DateTime? DataPagamento { get; set; }
         public decimal? ImportoTotale { get; set; }
+        public DateTime? DataConfermaImporto { get; set; }
+        [MaxLength(200)]
+        public string? NotaImporto { get; set; }
         public decimal? ImportoPagato { get; set; }
 
         // FK verso TicketAnagrafica (tipologia)

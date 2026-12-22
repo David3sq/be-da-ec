@@ -78,6 +78,7 @@ namespace Electro.Tests
             ["POST /api/ticket/{id}/rifiuta"] = Ufficio,
             ["POST /api/ticket/{id}/annulla"] = UfficioECliente,
             ["POST /api/ticket/{id}/chiudi"] = Staff,
+            ["POST /api/ticket/{id}/conferma-importo"] = Ufficio,
             ["POST /api/ticket/{id}/pagamenti"] = Ufficio,
             ["POST /api/ticket/{id}/pagamento-online"] = SoloCliente,
             ["POST /api/ticket/{id}/operatori"] = Ufficio,

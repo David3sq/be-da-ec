@@ -23,16 +23,17 @@ namespace Electro.Domain.Dto
         public DateTime DataCreazione { get; set; }
         public DateTime? DataChiusura { get; set; }
         public decimal? ImportoTotale { get; set; }
+        public DateTime? DataConfermaImporto { get; set; }
         public PagamentoTicketDto? Pagamento { get; set; }
         public string? Note { get; set; }
         public string? MotivoRifiuto { get; set; }
         public List<OperatoreDto> Operatori { get; set; } = [];
         public List<OperazioneDto> Operazioni { get; set; } = [];
         public List<PagamentoDto> Pagamenti { get; set; } = [];
-        public CostiTicketDto Costi { get; set; } = new();
+        public CostiTicketDto? Costi { get; set; }
         public byte[] RowVersion { get; set; } = [];
 
-        public static TicketDto Da(Ticket ticket, bool conNoteOperazioni, bool conPagamento, bool conAutorePagamenti) => new()
+        public static TicketDto Da(Ticket ticket, VistaTicket vista) => new()
         {
             Id = ticket.Id,
             Codice = ticket.Codice,
@@ -50,17 +51,18 @@ namespace Electro.Domain.Dto
             ApertoDa = ticket.UtenteCreatore.NomeVisibile(),
             DataCreazione = ticket.DataCreazione,
             DataChiusura = ticket.DataChiusura,
-            ImportoTotale = ticket.ImportoTotale,
-            Pagamento = conPagamento ? PagamentoTicketDto.Da(ticket) : null,
+            ImportoTotale = ticket.PrezziVisibili(vista) ? ticket.ImportoTotale : null,
+            DataConfermaImporto = ticket.DataConfermaImporto,
+            Pagamento = vista.Pagamenti ? PagamentoTicketDto.Da(ticket) : null,
             Note = ticket.Note,
             MotivoRifiuto = ticket.MotivoRifiuto,
             Operatori = OperatoreDto.Da(ticket),
             Operazioni = ticket.Operazioni
                 .InOrdineDiData()
-                .Select(o => OperazioneDto.Da(o, conNoteOperazioni))
+                .Select(o => OperazioneDto.Da(o, vista.NoteOperazioni, ticket.PrezziVisibili(vista)))
                 .ToList(),
-            Pagamenti = conPagamento ? PagamentoDto.Da(ticket, conAutorePagamenti) : [],
-            Costi = CostiTicketDto.Da(ticket),
+            Pagamenti = vista.Pagamenti ? PagamentoDto.Da(ticket, vista.AutorePagamenti) : [],
+            Costi = ticket.PrezziVisibili(vista) ? CostiTicketDto.Da(ticket) : null,
             RowVersion = ticket.RowVersion
         };
     }

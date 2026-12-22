@@ -10,15 +10,15 @@ namespace Electro.Domain.Dto
         public string Materiale { get; set; } = string.Empty;
         public decimal Quantita { get; set; }
         public string UnitaMisura { get; set; } = string.Empty;
-        public decimal PrezzoUnitarioStorico { get; set; }
+        public decimal? PrezzoUnitarioStorico { get; set; }
 
-        public static List<MaterialeUtilizzatoDto> Da(Operazione operazione) =>
+        public static List<MaterialeUtilizzatoDto> Da(Operazione operazione, bool conPrezzi = true) =>
             operazione.MaterialiUtilizzati
                 .OrderBy(m => m.Id)
-                .Select(Da)
+                .Select(m => Da(m, conPrezzi))
                 .ToList();
 
-        private static MaterialeUtilizzatoDto Da(MaterialeUtilizzato riga) => new()
+        private static MaterialeUtilizzatoDto Da(MaterialeUtilizzato riga, bool conPrezzi) => new()
         {
             Id = riga.Id,
             MaterialeId = riga.MaterialeId,
@@ -26,7 +26,7 @@ namespace Electro.Domain.Dto
             Materiale = riga.Materiale.Nome,
             Quantita = riga.Quantita,
             UnitaMisura = riga.Materiale.UnitaMisura,
-            PrezzoUnitarioStorico = riga.PrezzoUnitarioStorico
+            PrezzoUnitarioStorico = conPrezzi ? riga.PrezzoUnitarioStorico : null
         };
     }
 }

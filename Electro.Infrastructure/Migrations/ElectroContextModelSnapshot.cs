@@ -388,6 +388,9 @@ namespace Electro.Infrastructure.Migrations
                     b.Property<DateTime?>("DataChiusura")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("DataConfermaImporto")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("DataCreazione")
                         .HasColumnType("datetime2");
 
@@ -409,6 +412,10 @@ namespace Electro.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MotivoRifiuto")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NotaImporto")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
 

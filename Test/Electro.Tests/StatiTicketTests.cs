@@ -96,10 +96,11 @@ namespace Electro.Tests
         [InlineData(StatoTicket.Pending)]
         [InlineData(StatoTicket.InEvasione)]
         [InlineData(StatoTicket.Annullato)]
-        public void SiPagaSoloUnTicketChiuso(StatoTicket stato)
+        public void SiConfermaESiPagaSoloUnTicketChiuso(StatoTicket stato)
         {
             var ticket = Ticket(stato);
 
+            Assert.NotNull(ticket.ConfermaImporto(null, null, ticket.RowVersion));
             Assert.NotNull(ticket.BloccoPagamento(ticket.RowVersion));
             Assert.NotNull(ticket.BloccoPagamentoOnline());
         }
