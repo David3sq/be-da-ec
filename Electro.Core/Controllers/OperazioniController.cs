@@ -30,5 +30,11 @@ namespace Electro.Core.Controllers
         {
             return this.Rispondi(await operazioni.UpdateOperazione(User, id, dto));
         }
+
+        [HttpPost("{id:int}/completa")]
+        public async Task<ActionResult<ServiceResponse<OperazioneDto>>> CompletaOperazione(int id, CompletaOperazioneDto dto)
+        {
+            return this.Rispondi(await operazioni.CompletaOperazione(User, id, dto));
+        }
     }
 }

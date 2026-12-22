@@ -58,10 +58,24 @@ namespace Electro.Core.Services
             return await Salva(operazione, "Operazione aggiornata", RegoleOperazione.Modificata);
         }
 
+        public async Task<ServiceResponse<OperazioneDto>> CompletaOperazione(ClaimsPrincipal chiamante, int id, CompletaOperazioneDto dto)
+        {
+            var operazione = await Trova(chiamante, id);
+
+            if (operazione is null)
+                return await NonDisponibile(id);
+
+            if (operazione.Completa(dto.CostoManodopera.GetValueOrDefault()) is { } blocco)
+                return ServiceResponse<OperazioneDto>.InConflitto(blocco);
+
+            return await Salva(operazione, "Operazione completata", RegoleOperazione.Modificata);
+        }
+
         private Task<Operazione?> Trova(ClaimsPrincipal chiamante, int id) =>
             _context.Operazioni
                 .VisibiliA(chiamante)
                 .Include(o => o.Ticket)
+                .ThenInclude(t => t.Impianto)
                 .FirstOrDefaultAsync(o => o.Id == id);
 
         private async Task<ServiceResponse<OperazioneDto>> NonDisponibile(int id) =>

@@ -68,6 +68,28 @@ namespace Electro.Mock.Services
             }
         }
 
+        public Task<ServiceResponse<OperazioneDto>> CompletaOperazione(ClaimsPrincipal chiamante, int id, CompletaOperazioneDto dto)
+        {
+            lock (_db.Sync)
+            {
+                var operazione = Trova(chiamante, id);
+
+                if (operazione is null)
+                    return Task.FromResult(NonDisponibile(id));
+
+                var impianto = operazione.Ticket.Impianto;
+                var statoPrecedente = impianto.Stato;
+
+                if (operazione.Completa(dto.CostoManodopera.GetValueOrDefault()) is { } blocco)
+                    return Task.FromResult(ServiceResponse<OperazioneDto>.InConflitto(blocco));
+
+                if (impianto.Stato != statoPrecedente)
+                    impianto.RowVersion = _db.NuovaVersione();
+
+                return Task.FromResult(Salva(operazione, "Operazione completata"));
+            }
+        }
+
         private Operazione? Trova(ClaimsPrincipal chiamante, int id) =>
             _db.Operazioni.AsQueryable()
                 .VisibiliA(chiamante)
